@@ -1,0 +1,1133 @@
+//@version=6
+// =====================================================================================
+// XAUUSD 5M Structure Zones v1.1   (derived from v1 - v1 is unchanged and separate)
+// -------------------------------------------------------------------------------------
+// ANALYSIS / VISUALISATION ONLY. INDICATOR, NOT A STRATEGY. No strategy.* calls.
+// It can never place, modify or close an order. Alerts are notifications only.
+//
+// PRESERVED FROM v1 (unchanged logic)
+//   * Confirmed 5M pivots, locked support/resistance, level-stability rule
+//   * BUY/SELL trigger = level +/- frozen buffer, confirmation = COMPLETED 5M close
+//   * Reaction zones, ARMED / WAIT - RANGE states, rebuild-after-reset rule
+//   * 1H / 15M context via non-repainting request.security (CONTEXT ONLY)
+//
+// v1.1 CHANGES
+//   1  Move-away required before a retest can count   (BREAKOUT -> MOVE AWAY -> RETURN)
+//   2  ZONE HIT is separate from RETEST CONFIRMED (closed-candle rejection by default)
+//   3  State-specific zone labels; strong highlight only after RETEST CONFIRMED
+//   4  Pivot memory = user-defined type (price, pivot bar, type, confirm bar, broken bar)
+//   5  Target freshness: max age, not decisively broken, existed before confirmation
+//   6  Invalidation: recent (max age), intact minor swing only, otherwise N/A
+//   7  Intrabar ambiguity detection (+ optional 1M sequencing inside an active setup)
+//   8  R:R at trigger / zone mid / worst edge / retest close
+//   9  Manual risk-sizing estimate (not broker data)
+//   10 LIVE CLEAN vs AUDIT / DEBUG display (display only, logic identical)
+//   11 Reorganised dashboard
+//   12 Signals disabled outside XAUUSD 5M (optional, default on)
+//   +  "v1 compatibility mode" input for regression testing against v1
+// =====================================================================================
+indicator("XAUUSD 5M Structure Zones v1.1", shorttitle = "XAU5M Structure v1.1", overlay = true,
+     max_lines_count = 80, max_labels_count = 80, max_boxes_count = 20)
+
+// ────────────────────
+// CONSTANTS
+// ────────────────────
+const string MODE_USD = "FIXED USD"
+const string MODE_ATR = "ATR BASED"
+const string RT_TOUCH = "TOUCH ONLY"
+const string RT_REJ   = "CLOSED-CANDLE REJECTION"
+const string DM_LIVE  = "LIVE CLEAN"
+const string DM_AUDIT = "AUDIT / DEBUG"
+
+const color C_BULL = #089981
+const color C_BEAR = #F23645
+const color C_NEUT = #9598A1
+const color C_TXT  = #D1D4DC
+const color C_BG   = #131722
+const color C_HDR  = #2A2E39
+const color C_WARN = #F7A600
+
+// State machine codes (0-11 identical to v1)
+const int ST_WAIT        = 0
+const int ST_RANGE       = 1
+const int ST_BUY_ARMED   = 2
+const int ST_SELL_ARMED  = 3
+const int ST_BUY_CONF    = 4
+const int ST_SELL_CONF   = 5
+const int ST_BUY_RETEST  = 6    // RETEST READY
+const int ST_SELL_RETEST = 7
+const int ST_BUY_HIT     = 8    // ZONE HIT - waiting for 5M rejection
+const int ST_SELL_HIT    = 9
+const int ST_BUY_INV     = 10
+const int ST_SELL_INV    = 11
+const int ST_BUY_MOVED   = 12   // v1.1
+const int ST_SELL_MOVED  = 13   // v1.1
+const int ST_BUY_RTC     = 14   // v1.1 RETEST CONFIRMED
+const int ST_SELL_RTC    = 15   // v1.1
+
+// Structure codes
+const int S_BEAR  = -1
+const int S_RANGE = 0
+const int S_BULL  = 1
+const int S_TRANS = 2
+
+// ────────────────────
+// PIVOT MEMORY TYPE (v1.1)
+// ────────────────────
+// A pivot is only created on the bar where ta.pivothigh/low confirms it (confBar),
+// so it can never be used before it is confirmed.
+type Pivot
+    float price
+    int   bar            // bar_index of the pivot candle itself
+    int   confBar        // bar_index on which the pivot became known
+    int   kind           // 1 = swing high, -1 = swing low
+    int   brokenBar = na // first completed bar that closed decisively through it (na = intact)
+
+// ────────────────────
+// INPUTS
+// ────────────────────
+const string G_GEN = "GENERAL"
+const string G_STR = "STRUCTURE"
+const string G_TRG = "TRIGGERS"
+const string G_RZ  = "REACTION ZONES"
+const string G_EZ  = "ENTRY ZONES / RETEST"
+const string G_TGT = "TARGETS / INVALIDATION"
+const string G_RSK = "RISK ESTIMATE (MANUAL, NOT BROKER DATA)"
+const string G_VOL = "VOLATILITY"
+const string G_VIS = "VISUALS"
+const string G_ALT = "ALERTS"
+const string G_TST = "TESTING"
+
+string iDisplayMode = input.string(DM_LIVE, "Display mode", options = [DM_LIVE, DM_AUDIT], group = G_GEN,
+     tooltip = "LIVE CLEAN: current map + active setup + dashboard only. AUDIT / DEBUG: also historical event markers. Signal logic is identical in both modes.")
+bool   iShowDash    = input.bool(true, "Show dashboard", group = G_GEN)
+string iDashPos     = input.string("Top Right", "Dashboard position", options = ["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group = G_GEN)
+string iDashSize    = input.string("tiny", "Dashboard text size", options = ["tiny", "small", "normal"], group = G_GEN)
+bool   iShowMarkers = input.bool(false, "Show historical event markers (also in LIVE CLEAN)", group = G_GEN)
+bool   iDisableOutside = input.bool(true, "Disable signals outside XAUUSD 5M", group = G_GEN,
+     tooltip = "If the chart is not 5 minutes or the symbol does not look like gold/XAUUSD, no ARMED/CONFIRMED signals are generated. A warning is shown instead.")
+
+int   iP5L  = input.int(3, "5M swing left bars", minval = 1, group = G_STR, inline = "p5")
+int   iP5R  = input.int(3, "right bars", minval = 1, group = G_STR, inline = "p5",
+     tooltip = "A 5M pivot needs this many lower highs / higher lows on each side and only becomes known 'right bars' later. Starting default, not optimised.")
+int   iP15L = input.int(2, "15M swing left bars", minval = 1, group = G_STR, inline = "p15")
+int   iP15R = input.int(2, "right bars", minval = 1, group = G_STR, inline = "p15")
+int   iP1hL = input.int(2, "1H swing left bars", minval = 1, group = G_STR, inline = "p1h")
+int   iP1hR = input.int(2, "right bars", minval = 1, group = G_STR, inline = "p1h")
+int   iMinL = input.int(2, "Minor swing left bars (invalidation)", minval = 1, group = G_STR, inline = "pm")
+int   iMinR = input.int(2, "right bars", minval = 1, group = G_STR, inline = "pm")
+float iMinSwingAtr = input.float(1.5, "Min swing size to replace a level (x ATR)", minval = 0.0, step = 0.1, group = G_STR,
+     tooltip = "LEVEL STABILITY (unchanged from v1).")
+float iMinShiftAtr = input.float(1.0, "Min level shift to replace (x ATR)", minval = 0.0, step = 0.1, group = G_STR)
+int   iPivotMemory = input.int(200, "Pivots remembered (per list)", minval = 20, maxval = 1000, group = G_STR)
+
+string iTrigMode = input.string(MODE_USD, "Trigger buffer mode", options = [MODE_USD, MODE_ATR], group = G_TRG)
+float  iTrigUsd  = input.float(0.5, "Trigger buffer (USD)", minval = 0.0, step = 0.05, group = G_TRG,
+     tooltip = "BUY trigger = resistance + buffer, SELL trigger = support - buffer. Frozen at lock. Also used as the 'decisive break' distance for pivot freshness.")
+float  iTrigAtr  = input.float(0.1, "Trigger buffer (x ATR)", minval = 0.0, step = 0.05, group = G_TRG)
+string iArmMode  = input.string(MODE_ATR, "Armed / ready proximity mode", options = [MODE_USD, MODE_ATR], group = G_TRG)
+float  iArmUsd   = input.float(3.0, "Proximity (USD)", minval = 0.0, step = 0.1, group = G_TRG)
+float  iArmAtr   = input.float(0.5, "Proximity (x ATR)", minval = 0.0, step = 0.05, group = G_TRG,
+     tooltip = "ARMED = last completed close within this distance of a trigger. RETEST READY = after move-away, a completed bar came within this distance of the entry zone. Warnings only.")
+float  iRangeMaxAtr = input.float(6.0, "Max width for WAIT - RANGE (x ATR)", minval = 0.0, step = 0.5, group = G_TRG)
+
+string iZoneMode = input.string(MODE_USD, "Reaction zone depth mode", options = [MODE_USD, MODE_ATR], group = G_RZ)
+float  iZoneUsd  = input.float(5.0, "Reaction zone depth (USD)", minval = 0.0, step = 0.5, group = G_RZ)
+float  iZoneAtr  = input.float(0.8, "Reaction zone depth (x ATR)", minval = 0.0, step = 0.1, group = G_RZ)
+int    iZoneBack = input.int(20, "Zone box starts at most N bars back", minval = 1, group = G_RZ)
+
+string iEntMode  = input.string(MODE_USD, "Entry zone tolerance mode", options = [MODE_USD, MODE_ATR], group = G_EZ)
+float  iEntUsd   = input.float(1.0, "Entry zone tolerance (USD)", minval = 0.0, step = 0.1, group = G_EZ,
+     tooltip = "BUY entry zone = broken resistance - tol .. BUY trigger + tol (mirror for SELL).")
+float  iEntAtr   = input.float(0.15, "Entry zone tolerance (x ATR)", minval = 0.0, step = 0.05, group = G_EZ)
+string iMoveMode = input.string(MODE_ATR, "Move-away mode", options = [MODE_USD, MODE_ATR], group = G_EZ)
+float  iMoveUsd  = input.float(2.0, "Move-away distance (USD)", minval = 0.0, step = 0.1, group = G_EZ)
+float  iMoveAtr  = input.float(0.25, "Move-away distance (x ATR)", minval = 0.0, step = 0.05, group = G_EZ,
+     tooltip = "After confirmation price must first trade this far BEYOND the whole entry zone (above for BUY, below for SELL) before a return can count as a retest. Frozen at confirmation. Not optimised.")
+string iRetestMode = input.string(RT_REJ, "Retest confirmation mode", options = [RT_REJ, RT_TOUCH], group = G_EZ,
+     tooltip = "CLOSED-CANDLE REJECTION: a completed 5M candle must trade into the zone AND close back beyond the broken structural level. TOUCH ONLY: the zone touch itself confirms.")
+string iRecMode  = input.string(MODE_USD, "Reclaim tolerance mode", options = [MODE_USD, MODE_ATR], group = G_EZ)
+float  iRecUsd   = input.float(1.0, "Reclaim tolerance (USD)", minval = 0.0, step = 0.1, group = G_EZ)
+float  iRecAtr   = input.float(0.2, "Reclaim tolerance (x ATR)", minval = 0.0, step = 0.05, group = G_EZ)
+int    iExpiry   = input.int(36, "Setup expiry bars", minval = 1, group = G_EZ)
+bool   iUse1m    = input.bool(false, "Use 1M sequencing (inside active setups only)", group = G_EZ,
+     tooltip = "Uses request.security_lower_tf ONLY to find the order of events inside an already-confirmed 5M setup. It can never create a setup. If 1M data is unavailable the bar is reported as INTRABAR ORDER UNKNOWN.")
+
+bool   iShowTargets = input.bool(true, "Calculate / show targets", group = G_TGT)
+bool   iAllowProj   = input.bool(true, "Allow projected (measured-range) targets", group = G_TGT)
+int    iMaxTgtAge   = input.int(288, "Maximum structure target age (bars)", minval = 1, group = G_TGT,
+     tooltip = "288 x 5M = 24 hours. Older pivots are not used as STRUCTURE targets. Not optimised.")
+int    iMaxInvAge   = input.int(48, "Maximum invalidation pivot age (bars)", minval = 1, group = G_TGT,
+     tooltip = "48 x 5M = 4 hours. If no intact minor swing this recent exists, invalidation = N/A. Not optimised.")
+float  iInvBufAtr   = input.float(0.0, "Optional invalidation buffer (x ATR)", minval = 0.0, step = 0.05, group = G_TGT)
+
+float  iAcct     = input.float(10000, "Account size (USD)", minval = 0, group = G_RSK)
+float  iRisk1    = input.float(25, "Risk A (USD)", minval = 0, group = G_RSK)
+float  iRisk2    = input.float(50, "Risk B (USD)", minval = 0, group = G_RSK)
+float  iRiskPct  = input.float(0.5, "Custom risk (% of account)", minval = 0, step = 0.05, group = G_RSK)
+float  iContract = input.float(100, "Contract size (oz per 1.00 lot)", minval = 0.0001, group = G_RSK)
+float  iMinLot   = input.float(0.01, "Minimum lot", minval = 0.0001, step = 0.01, group = G_RSK)
+float  iLotStep  = input.float(0.01, "Lot step", minval = 0.0001, step = 0.01, group = G_RSK)
+float  iSpread   = input.float(0.50, "Estimated spread (USD price)", minval = 0.0, step = 0.05, group = G_RSK,
+     tooltip = "Added to the stop distance for the lot estimate only. Editable estimate; the script cannot see your broker's spread.")
+
+int    iAtrLen   = input.int(14, "ATR length", minval = 1, group = G_VOL)
+int    iVolLen   = input.int(20, "Volume average length (context only)", minval = 1, group = G_VOL)
+
+bool   iShowEma  = input.bool(true, "Show EMA20", group = G_VIS)
+int    iEmaLen   = input.int(20, "EMA length", minval = 1, group = G_VIS)
+int    iExt      = input.int(20, "Extend drawings right (bars)", minval = 1, maxval = 200, group = G_VIS)
+string iLblSize  = input.string("small", "Label size", options = ["tiny", "small", "normal"], group = G_VIS)
+
+bool   iUseAlertFn = input.bool(true, "Also emit detailed alert() messages", group = G_ALT,
+     tooltip = "One TradingView alert with 'Any alert() function call' receives every event with live values.")
+
+bool   iCompat = input.bool(false, "v1 compatibility mode (testing only)", group = G_TST,
+     tooltip = "Reproduces v1 setup behaviour: no move-away, touch = retest, no target freshness, v1 invalidation, no intrabar checks. Used to verify that breakout confirmations are identical to v1.")
+
+// ────────────────────
+// HELPERS
+// ────────────────────
+f_dist(string mode, float usd, float mult, float atrV) =>
+    mode == MODE_USD ? usd : mult * atrV
+
+f_fmt(float v) =>
+    na(v) ? "N/A" : str.tostring(v, "0.00")
+
+f_fmt1(float v) =>
+    na(v) ? "N/A" : str.tostring(v, "0.0")
+
+f_classify(float lastPH, float prevPH, float lastPL, float prevPL, float c) =>
+    int code = S_RANGE
+    if not na(lastPH) and not na(prevPH) and not na(lastPL) and not na(prevPL)
+        bool hh = lastPH > prevPH
+        bool hl = lastPL > prevPL
+        if hh and hl
+            code := S_BULL
+        else if not hh and not hl
+            code := S_BEAR
+        else
+            code := (c <= lastPH and c >= lastPL) ? S_RANGE : S_TRANS
+    code
+
+// Runs INSIDE request.security (unchanged from v1). Returns the PREVIOUS closed HTF bar's values.
+f_htfStructure(int leftBars, int rightBars) =>
+    float ph = ta.pivothigh(high, leftBars, rightBars)
+    float pl = ta.pivotlow(low, leftBars, rightBars)
+    var float lastPH = na
+    var float prevPH = na
+    var float lastPL = na
+    var float prevPL = na
+    if not na(ph)
+        prevPH := lastPH
+        lastPH := ph
+    if not na(pl)
+        prevPL := lastPL
+        lastPL := pl
+    int code = f_classify(lastPH, prevPH, lastPL, prevPL, close)
+    [code[1], lastPH[1], lastPL[1]]
+
+f_structName(int code, bool isH1) =>
+    string s = isH1 ? "MIXED/RANGE" : "RANGE"
+    if code == S_BULL
+        s := "BULLISH"
+    else if code == S_BEAR
+        s := "BEARISH"
+    else if code == S_TRANS
+        s := isH1 ? "MIXED/RANGE" : "TRANSITION"
+    s
+
+f_structColor(int code) =>
+    code == S_BULL ? color.new(C_BULL, 20) : code == S_BEAR ? color.new(C_BEAR, 20) : C_NEUT
+
+f_stateName(int st) =>
+    switch st
+        ST_RANGE       => "WAIT — RANGE"
+        ST_BUY_ARMED   => "BUY ARMED (not an entry)"
+        ST_SELL_ARMED  => "SELL ARMED (not an entry)"
+        ST_BUY_CONF    => "BUY BREAKOUT CONFIRMED — WAIT FOR RETEST"
+        ST_SELL_CONF   => "SELL BREAKOUT CONFIRMED — WAIT FOR RETEST"
+        ST_BUY_MOVED   => "BUY MOVED AWAY — WAIT FOR RETURN"
+        ST_SELL_MOVED  => "SELL MOVED AWAY — WAIT FOR RETURN"
+        ST_BUY_RETEST  => "BUY RETEST READY"
+        ST_SELL_RETEST => "SELL RETEST READY"
+        ST_BUY_HIT     => "BUY ZONE HIT — WAIT FOR 5M REJECTION"
+        ST_SELL_HIT    => "SELL ZONE HIT — WAIT FOR 5M REJECTION"
+        ST_BUY_RTC     => "BUY RETEST CONFIRMED"
+        ST_SELL_RTC    => "SELL RETEST CONFIRMED"
+        ST_BUY_INV     => "BUY INVALIDATED"
+        ST_SELL_INV    => "SELL INVALIDATED"
+        => "WAIT"
+
+// Only RETEST CONFIRMED gets a strong colour. Earlier stages are muted on purpose.
+f_stateColor(int st) =>
+    st == ST_BUY_RTC ? C_BULL : st == ST_SELL_RTC ? C_BEAR :
+     (st == ST_BUY_CONF or st == ST_BUY_MOVED or st == ST_BUY_RETEST or st == ST_BUY_HIT or st == ST_BUY_ARMED) ? color.new(C_BULL, 60) :
+     (st == ST_SELL_CONF or st == ST_SELL_MOVED or st == ST_SELL_RETEST or st == ST_SELL_HIT or st == ST_SELL_ARMED) ? color.new(C_BEAR, 60) : C_HDR
+
+f_pushP(array<Pivot> arr, Pivot p, int cap) =>
+    array.push(arr, p)
+    if array.size(arr) > cap
+        array.shift(arr)
+
+// Mark pivots that a completed close has traded decisively through (close beyond level by tol).
+f_markBroken(array<Pivot> arr, float tol) =>
+    for p in arr
+        if na(p.brokenBar)
+            if (p.kind == 1 and close > p.price + tol) or (p.kind == -1 and close < p.price - tol)
+                p.brokenBar := bar_index
+
+// v1 invalidation search (compat): most recent price on the correct side, any age.
+f_lastBelowAny(array<Pivot> arr, float lvl) =>
+    float res = na
+    int n = array.size(arr)
+    if n > 0 and not na(lvl)
+        for i = n - 1 to 0
+            Pivot p = array.get(arr, i)
+            if p.price < lvl
+                res := p.price
+                break
+    res
+
+f_lastAboveAny(array<Pivot> arr, float lvl) =>
+    float res = na
+    int n = array.size(arr)
+    if n > 0 and not na(lvl)
+        for i = n - 1 to 0
+            Pivot p = array.get(arr, i)
+            if p.price > lvl
+                res := p.price
+                break
+    res
+
+// v1.1 invalidation: most recent INTACT minor swing on the correct side, no older than maxAge.
+// Arrays are in confirmation order, so the search stops at the first pivot that is too old.
+f_invFresh(array<Pivot> arr, float lvl, int d, int maxAge) =>
+    float res = na
+    int n = array.size(arr)
+    if n > 0 and not na(lvl)
+        for i = n - 1 to 0
+            Pivot p = array.get(arr, i)
+            if bar_index - p.bar > maxAge
+                break
+            bool side = d == 1 ? p.price < lvl : p.price > lvl
+            if side and na(p.brokenBar)
+                res := p.price
+                break
+    res
+
+// Nearest target beyond a level. fresh = v1.1 freshness filter.
+f_target(array<Pivot> arr, float lvl, int d, bool fresh, int maxAge) =>
+    float best = na
+    if not na(lvl)
+        for p in arr
+            bool ok = d == 1 ? p.price > lvl : p.price < lvl
+            if fresh
+                ok := ok and na(p.brokenBar) and (bar_index - p.bar) <= maxAge and p.confBar < bar_index
+            if ok and (na(best) or (d == 1 ? p.price < best : p.price > best))
+                best := p.price
+    best
+
+// R:R for direction d from an entry reference (na when not computable).
+f_rr(int d, float entry, float inv, float tp) =>
+    float risk = na(entry) or na(inv) ? na : d * (entry - inv)
+    (na(risk) or na(tp) or risk <= 0) ? na : d * (tp - entry) / risk
+
+// Lower-timeframe sequencing helpers (arrays of 1M highs/lows inside the 5M bar).
+f_firstHi(array<float> hs, float lvl, int start) =>
+    int res = -1
+    int n = array.size(hs)
+    if start >= 0 and start < n
+        for i = start to n - 1
+            if array.get(hs, i) >= lvl
+                res := i
+                break
+    res
+
+f_firstLo(array<float> ls, float lvl, int start) =>
+    int res = -1
+    int n = array.size(ls)
+    if start >= 0 and start < n
+        for i = start to n - 1
+            if array.get(ls, i) <= lvl
+                res := i
+                break
+    res
+
+// Favourable = in the trade direction (high for BUY, low for SELL); adverse = opposite.
+f_firstFav(array<float> hs, array<float> ls, int d, float lvl, int start) =>
+    d == 1 ? f_firstHi(hs, lvl, start) : f_firstLo(ls, lvl, start)
+
+f_firstAdv(array<float> hs, array<float> ls, int d, float lvl, int start) =>
+    d == 1 ? f_firstLo(ls, lvl, start) : f_firstHi(hs, lvl, start)
+
+// Was the zone touched AFTER the move-away inside this 5M bar?  1 yes, -1 no, 0 unknown
+f_touchAfterAway(array<float> hs, array<float> ls, int d, float awayLvl, float zNear) =>
+    int res = 0
+    if array.size(hs) > 1
+        int ia = f_firstFav(hs, ls, d, awayLvl, 0)
+        if ia >= 0
+            bool sameMinute = d == 1 ? array.get(ls, ia) <= zNear : array.get(hs, ia) >= zNear
+            int ib = f_firstAdv(hs, ls, d, zNear, ia + 1)
+            res := ib >= 0 ? 1 : sameMinute ? 0 : -1
+    res
+
+// Which came first: adverse level A or favourable level B?  1 = A first, -1 = B first, 0 unknown
+f_orderAdvFav(array<float> hs, array<float> ls, int d, float advLvl, float favLvl) =>
+    int res = 0
+    if array.size(hs) > 1
+        int ia = f_firstAdv(hs, ls, d, advLvl, 0)
+        int ib = f_firstFav(hs, ls, d, favLvl, 0)
+        if ia >= 0 and ib >= 0
+            res := ia < ib ? 1 : ia > ib ? -1 : 0
+    res
+
+f_lblSize(string s) =>
+    s == "tiny" ? size.tiny : s == "normal" ? size.normal : size.small
+
+// Lot estimate, always rounded DOWN to the lot step.
+f_lotTxt(float riskUsd, float stopDist) =>
+    string s = "N/A"
+    if not na(stopDist) and stopDist > 0 and riskUsd > 0
+        float raw = riskUsd / (stopDist * iContract)
+        float lots = math.floor(raw / iLotStep + 1e-9) * iLotStep
+        s := lots < iMinLot ? "RISK BLOCKED — MIN LOT EXCEEDS RISK" : str.tostring(lots, "0.00") + " lot (≈$" + str.tostring(lots * stopDist * iContract, "0") + ")"
+    s
+
+// Drawing helpers (objects pushed to arrays so they can be deleted on redraw)
+f_hline(array<line> lns, array<label> lbs, int x1, int x2, float y, color c, int w, string st, string txt, string lblStyle, string sz) =>
+    if not na(y)
+        array.push(lns, line.new(x1, y, x2, y, xloc = xloc.bar_index, extend = extend.none, color = c, style = st, width = w))
+        if txt != ""
+            array.push(lbs, label.new(x2, y, txt, xloc = xloc.bar_index, yloc = yloc.price, color = color.new(color.black, 100),
+                 style = lblStyle, textcolor = c, size = sz, textalign = text.align_left))
+
+f_zone(array<box> bxs, int x1, int x2, float top, float bot, color c, string txt, string sz, int bgT, int bw) =>
+    if not na(top) and not na(bot)
+        array.push(bxs, box.new(x1, top, x2, bot, border_color = color.new(c, bw > 1 ? 0 : 45), border_width = bw, xloc = xloc.bar_index,
+             bgcolor = color.new(c, bgT), text = txt, text_size = sz, text_color = bw > 1 ? color.white : c, text_halign = text.align_right, text_valign = text.align_center))
+
+f_row(table t, int r, string k, string v, color vc) =>
+    string ts = f_lblSize(iDashSize)
+    table.cell(t, 0, r, k, text_color = C_NEUT, text_size = ts, text_halign = text.align_left)
+    table.cell(t, 1, r, v, text_color = vc, text_size = ts, text_halign = text.align_left)
+
+f_hdr(table t, int r, string k) =>
+    table.cell(t, 0, r, k, text_color = C_TXT, bgcolor = C_HDR, text_size = f_lblSize(iDashSize), text_halign = text.align_left)
+    table.merge_cells(t, 0, r, 1, r)
+
+// ────────────────────
+// SERIES (global scope, every bar)
+// ────────────────────
+float atr = ta.atr(iAtrLen)
+float ema = ta.ema(close, iEmaLen)
+float volAvg = ta.sma(volume, iVolLen)
+
+float ph5 = ta.pivothigh(high, iP5L, iP5R)
+float pl5 = ta.pivotlow(low, iP5L, iP5R)
+float winLow  = ta.lowest(low, iP5L + iP5R + 1)
+float winHigh = ta.highest(high, iP5L + iP5R + 1)
+float mph = ta.pivothigh(high, iMinL, iMinR)
+float mpl = ta.pivotlow(low, iMinL, iMinR)
+
+string tickerU = str.upper(syminfo.ticker)
+bool   isGold  = str.contains(tickerU, "XAU") or str.contains(tickerU, "GOLD")
+bool   tfOk    = timeframe.period == "5"
+bool   sigAllowed = not iDisableOutside or (isGold and tfOk)
+
+// ────────────────────
+// HIGHER TIMEFRAME CONTEXT - unchanged from v1, CONTEXT ONLY (never used by the engine)
+// request.security #1 "60" / #2 "15": expr[1] inside f_htfStructure + lookahead_on
+// = last CLOSED HTF bar only, constant during the HTF bar, identical history/realtime.
+// ────────────────────
+[h1Code, h1PH, h1PL] = request.security(syminfo.tickerid, "60", f_htfStructure(iP1hL, iP1hR), lookahead = barmerge.lookahead_on)
+[m15Code, m15PH, m15PL] = request.security(syminfo.tickerid, "15", f_htfStructure(iP15L, iP15R), lookahead = barmerge.lookahead_on)
+
+// ────────────────────
+// LOWER TIMEFRAME SEQUENCING (v1.1, optional, default OFF)
+// request.security_lower_tf #3: arrays of the 1M highs/lows INSIDE the current 5M bar.
+// Only read on COMPLETED 5M bars inside an ACTIVE setup, only to order events.
+// When the option is off the chart's own timeframe is requested (1 element = no information).
+// ────────────────────
+[ltfH, ltfL] = request.security_lower_tf(syminfo.tickerid, iUse1m ? "1" : timeframe.period, [high, low], ignore_invalid_timeframe = true)
+
+// ────────────────────
+// PERSISTENT STATE
+// ────────────────────
+var float resLevel = na
+var int   resBar   = na
+var float resBuf   = na
+var float resZone  = na
+var float supLevel = na
+var int   supBar   = na
+var float supBuf   = na
+var float supZone  = na
+
+var array<Pivot> majPH = array.new<Pivot>()
+var array<Pivot> majPL = array.new<Pivot>()
+var array<Pivot> minPH = array.new<Pivot>()
+var array<Pivot> minPL = array.new<Pivot>()
+
+var float lastPH5 = na
+var float prevPH5 = na
+var float lastPL5 = na
+var float prevPL5 = na
+
+var int    state          = ST_WAIT
+var bool   rebuildPending = false
+var string lastEvent      = "—"
+var string lastUnknown    = "none"
+
+// Frozen setup (setDir: 1 = BUY, -1 = SELL, 0 = none)
+var int    setDir       = 0
+var float  setLevel     = na
+var float  setTrig      = na
+var int    setConfBar   = na
+var int    setConfTime  = na
+var float  setConfClose = na
+var float  setZoneTop   = na
+var float  setZoneBot   = na
+var float  setInv       = na
+var float  setTp1       = na
+var float  setTp2       = na
+var bool   setTp1Proj   = false
+var bool   setTp2Proj   = false
+var float  setReclaim   = na
+var float  setMoveDist  = na
+var bool   setMoved     = false
+var bool   setReady     = false
+var bool   setHit       = false
+var bool   setRtc       = false
+var float  setRtcClose  = na
+var int    setRtcBar    = na
+var string retestStatus = "N/A"
+
+// Transition events (true only on the completed bar where the transition happened)
+bool evBuyArmed  = false
+bool evSellArmed = false
+bool evBuyConf   = false
+bool evSellConf  = false
+bool evBuyHit    = false
+bool evSellHit   = false
+bool evBuyInv    = false
+bool evSellInv   = false
+bool evBuyMoved  = false
+bool evSellMoved = false
+bool evBuyReady  = false
+bool evSellReady = false
+bool evBuyRtc    = false
+bool evSellRtc   = false
+bool evUnknown   = false
+
+float armDist = f_dist(iArmMode, iArmUsd, iArmAtr, atr)
+
+// ────────────────────
+// ENGINE - COMPLETED 5M BARS ONLY (barstate.isconfirmed)
+// ────────────────────
+if barstate.isconfirmed
+    int prevState = state
+
+    // (0) INVALIDATED is a one-bar transient state
+    if state == ST_BUY_INV or state == ST_SELL_INV
+        state := ST_WAIT
+
+    // (1) STRUCTURE: record confirmed pivots (with time), update freshness, update locked levels
+    if not na(mph)
+        f_pushP(minPH, Pivot.new(mph, bar_index - iMinR, bar_index, 1), iPivotMemory)
+    if not na(mpl)
+        f_pushP(minPL, Pivot.new(mpl, bar_index - iMinR, bar_index, -1), iPivotMemory)
+
+    if not na(ph5)
+        f_pushP(majPH, Pivot.new(ph5, bar_index - iP5R, bar_index, 1), iPivotMemory)
+        prevPH5 := lastPH5
+        lastPH5 := ph5
+        rebuildPending := false
+        bool sigH = (ph5 - winLow) >= iMinSwingAtr * atr
+        if na(resLevel) or ph5 > resLevel or (sigH and (resLevel - ph5) >= iMinShiftAtr * atr)
+            resLevel := ph5
+            resBar   := bar_index - iP5R
+            resBuf   := f_dist(iTrigMode, iTrigUsd, iTrigAtr, atr)
+            resZone  := f_dist(iZoneMode, iZoneUsd, iZoneAtr, atr)
+
+    if not na(pl5)
+        f_pushP(majPL, Pivot.new(pl5, bar_index - iP5R, bar_index, -1), iPivotMemory)
+        prevPL5 := lastPL5
+        lastPL5 := pl5
+        rebuildPending := false
+        bool sigL = (winHigh - pl5) >= iMinSwingAtr * atr
+        if na(supLevel) or pl5 < supLevel or (sigL and (pl5 - supLevel) >= iMinShiftAtr * atr)
+            supLevel := pl5
+            supBar   := bar_index - iP5R
+            supBuf   := f_dist(iTrigMode, iTrigUsd, iTrigAtr, atr)
+            supZone  := f_dist(iZoneMode, iZoneUsd, iZoneAtr, atr)
+
+    float breakTol = f_dist(iTrigMode, iTrigUsd, iTrigAtr, atr)
+    f_markBroken(majPH, breakTol)
+    f_markBroken(majPL, breakTol)
+    f_markBroken(minPH, breakTol)
+    f_markBroken(minPL, breakTol)
+
+    // (2) MANAGE AN ACTIVE (FROZEN) SETUP - one code path for both directions (d = +1 BUY, -1 SELL)
+    bool doReset = false
+    if setDir != 0
+        int    d        = setDir
+        string side     = d == 1 ? "BUY" : "SELL"
+        int    age      = bar_index - setConfBar
+        float  favExt   = d == 1 ? high : low
+        float  advExt   = d == 1 ? low : high
+        float  zNear    = d == 1 ? setZoneTop : setZoneBot     // zone edge price returns to
+        float  awayLvl  = zNear + d * setMoveDist
+        float  tpFinal  = na(setTp2) ? setTp1 : setTp2
+        bool   touchZone = d * (advExt - zNear) <= 0
+        bool   reachAway = d * (favExt - awayLvl) >= 0
+        bool   touchTp1  = not na(setTp1) and d * (favExt - setTp1) >= 0
+        bool   touchTpF  = not na(tpFinal) and d * (favExt - tpFinal) >= 0
+        bool   invTouch  = not na(setInv) and d * (advExt - setInv) <= 0
+        bool   rejClose  = d * (close - setLevel) > 0             // closed back beyond broken level
+        bool   seqAvail  = iUse1m and array.size(ltfH) > 1
+
+        string why = ""
+        if not na(setInv) and d * (close - setInv) < 0
+            why := "CLOSE BEYOND STRUCTURAL INVALIDATION"
+        else if d * (close - setLevel) < -setReclaim
+            why := age <= 1 ? (d == 1 ? "FALSE BREAKOUT / RECLAIM" : "FALSE BREAKDOWN / RECLAIM") :
+                 setRtc ? "FAILED AFTER RETEST CONFIRMATION — CLOSED BACK THROUGH BROKEN LEVEL" : "RETEST FAILED — CLOSED BACK THROUGH BROKEN LEVEL"
+
+        bool   invNow   = why != ""
+        bool   resetNow = false
+        string resetWhy = ""
+        bool   hitNow   = false
+        bool   rtcNow   = false
+        bool   movedNow = false
+
+        if not invNow and age >= iExpiry
+            resetNow := true
+            resetWhy := "SETUP EXPIRED"
+        else if not invNow and iCompat
+            // ── v1 behaviour (testing): touch = hit, no move-away, no intrabar checks ──
+            if not setHit and touchZone
+                hitNow := true
+            else if not setHit and touchTp1
+                resetNow := true
+                resetWhy := "TP1 REACHED WITHOUT RETEST (NOT CHASED)"
+            else if setHit and touchTpF
+                resetNow := true
+                resetWhy := "SETUP COMPLETE: FINAL TARGET REACHED"
+        else if not invNow
+            // ── Stage A: MOVE AWAY (must happen before any retest can count) ──
+            if not setMoved
+                if reachAway
+                    movedNow := true
+                    if touchZone
+                        // Zone touched on the same bar as the move-away: was it AFTER the move-away?
+                        int after = d * (open - awayLvl) >= 0 ? 1 : seqAvail ? f_touchAfterAway(ltfH, ltfL, d, awayLvl, zNear) : 0
+                        if after == 1
+                            hitNow := true
+                        else if after == 0
+                            evUnknown := true
+                            lastUnknown := side + ": MOVE-AWAY + ZONE TOUCH SAME BAR — NOT COUNTED AS RETEST"
+                if touchTp1 and not hitNow
+                    resetNow := true
+                    resetWhy := "TP1 REACHED WITHOUT RETEST — NOT CHASED"
+                // (touchTp1 together with hitNow is handled in Stage B)
+            else if not setHit
+                if touchZone
+                    hitNow := true
+                else if touchTp1
+                    resetNow := true
+                    resetWhy := "TP1 REACHED WITHOUT RETEST — NOT CHASED"
+
+            // ── Stage B: ZONE HIT on this bar ──
+            if hitNow and not resetNow
+                if touchTp1
+                    // Zone and TP1 on the same bar: never confirm a retest from this bar.
+                    int o = d * (open - zNear) <= 0 ? 1 : d * (open - setTp1) >= 0 ? -1 : seqAvail ? f_orderAdvFav(ltfH, ltfL, d, zNear, setTp1) : 0
+                    hitNow := false
+                    resetNow := true
+                    if o == 0
+                        evUnknown := true
+                        lastUnknown := side + ": ZONE TOUCH + TP1 SAME BAR"
+                    resetWhy := o == 1 ? "ZONE HIT THEN TP1 REACHED BEFORE 5M REJECTION — NOT CHASED" : o == -1 ? "TP1 REACHED WITHOUT RETEST — NOT CHASED" : "ZONE + TP1 SAME BAR — INTRABAR ORDER UNKNOWN — NOT CHASED"
+                else if iRetestMode == RT_TOUCH or rejClose
+                    rtcNow := true
+            // ── Stage C: zone already hit, waiting for a completed rejection candle ──
+            else if setHit and not setRtc and not resetNow
+                if touchTp1
+                    resetNow := true
+                    resetWhy := "TP1 REACHED BEFORE RETEST CONFIRMATION — NOT CHASED"
+                else if touchZone and rejClose
+                    rtcNow := true
+            // ── Stage D: retest confirmed, watch final target ──
+            else if setRtc and not resetNow
+                if touchTpF
+                    if invTouch
+                        int o = seqAvail ? f_orderAdvFav(ltfH, ltfL, d, setInv, tpFinal) : 0
+                        if o == -1
+                            resetNow := true
+                            resetWhy := "SETUP COMPLETE: FINAL TARGET REACHED (1M: target first)"
+                        else if o == 1
+                            invNow := true
+                            why := "INVALIDATION PRICE TOUCHED BEFORE TARGET (1M sequencing)"
+                        else
+                            evUnknown := true
+                            lastUnknown := side + ": TARGET + INVALIDATION PRICE SAME BAR"
+                            resetNow := true
+                            resetWhy := "TARGET AND INVALIDATION PRICE SAME BAR — INTRABAR ORDER UNKNOWN (NO OUTCOME ASSUMED)"
+                    else
+                        resetNow := true
+                        resetWhy := "SETUP COMPLETE: FINAL TARGET REACHED"
+
+        // ── apply results ──
+        if invNow
+            if setHit
+                retestStatus := "FAILED"
+            state := d == 1 ? ST_BUY_INV : ST_SELL_INV
+            evBuyInv  := d == 1
+            evSellInv := d == -1
+            lastEvent := side + " INVALIDATED: " + why
+            doReset := true
+        else if resetNow
+            state := ST_WAIT
+            lastEvent := side + ": " + resetWhy
+            doReset := true
+        else
+            if movedNow
+                setMoved := true
+                evBuyMoved  := d == 1
+                evSellMoved := d == -1
+                lastEvent := side + " MOVED AWAY — RETEST NOW POSSIBLE"
+            if hitNow
+                setHit := true
+                retestStatus := "ZONE TOUCHED"
+                evBuyHit  := d == 1
+                evSellHit := d == -1
+                lastEvent := side + " ZONE HIT — WAIT FOR 5M REJECTION"
+            if rtcNow
+                setRtc := true
+                setRtcClose := close
+                setRtcBar := bar_index
+                retestStatus := iCompat ? "HOLDING" : "CONFIRMED"
+                evBuyRtc  := d == 1
+                evSellRtc := d == -1
+                lastEvent := side + " RETEST CONFIRMED — 5M close " + f_fmt(close)
+            if iCompat
+                // v1 state mapping
+                if hitNow
+                    retestStatus := "HOLDING"
+                state := setHit ? (d == 1 ? ST_BUY_HIT : ST_SELL_HIT) : d * (advExt - zNear) <= armDist ? (d == 1 ? ST_BUY_RETEST : ST_SELL_RETEST) : (d == 1 ? ST_BUY_CONF : ST_SELL_CONF)
+            else
+                bool nearZone = setMoved and not setHit and d * (advExt - zNear) <= armDist
+                state := setRtc ? (d == 1 ? ST_BUY_RTC : ST_SELL_RTC) :
+                     setHit ? (d == 1 ? ST_BUY_HIT : ST_SELL_HIT) :
+                     nearZone ? (d == 1 ? ST_BUY_RETEST : ST_SELL_RETEST) :
+                     setMoved ? (d == 1 ? ST_BUY_MOVED : ST_SELL_MOVED) : (d == 1 ? ST_BUY_CONF : ST_SELL_CONF)
+                if nearZone and not setReady
+                    setReady := true
+                    evBuyReady  := d == 1
+                    evSellReady := d == -1
+                    lastEvent := side + " RETEST READY — PRICE NEAR ENTRY ZONE"
+
+    // RESET: clear frozen setup, then wait for a NEW confirmed 5M pivot
+    if doReset
+        setDir       := 0
+        setLevel     := na
+        setTrig      := na
+        setConfBar   := na
+        setConfTime  := na
+        setConfClose := na
+        setZoneTop   := na
+        setZoneBot   := na
+        setInv       := na
+        setTp1       := na
+        setTp2       := na
+        setTp1Proj   := false
+        setTp2Proj   := false
+        setReclaim   := na
+        setMoveDist  := na
+        setMoved     := false
+        setReady     := false
+        setHit       := false
+        setRtc       := false
+        setRtcClose  := na
+        setRtcBar    := na
+        rebuildPending := true
+
+    // (3) NO ACTIVE SETUP: confirmation / armed / range / wait  (v1 logic + symbol/TF gate)
+    else if setDir == 0
+        float buyTrig  = na(resLevel) ? na : resLevel + resBuf
+        float sellTrig = na(supLevel) ? na : supLevel - supBuf
+        if rebuildPending or not sigAllowed
+            state := ST_WAIT
+        else if not na(buyTrig) and close > buyTrig
+            // ── BUY CONFIRMED (unchanged rule): completed 5M close above the locked BUY trigger ──
+            float tol = f_dist(iEntMode, iEntUsd, iEntAtr, atr)
+            setDir       := 1
+            setLevel     := resLevel
+            setTrig      := buyTrig
+            setConfBar   := bar_index
+            setConfTime  := time
+            setConfClose := close
+            setZoneTop   := buyTrig + tol
+            setZoneBot   := resLevel - tol
+            setReclaim   := f_dist(iRecMode, iRecUsd, iRecAtr, atr)
+            setMoveDist  := f_dist(iMoveMode, iMoveUsd, iMoveAtr, atr)
+            float mi = iCompat ? f_lastBelowAny(minPL, resLevel) : f_invFresh(minPL, resLevel, 1, iMaxInvAge)
+            float baseInv = na(mi) and iCompat ? supLevel : mi
+            setInv := na(baseInv) ? na : baseInv - iInvBufAtr * atr
+            setTp1Proj := false
+            setTp2Proj := false
+            if iShowTargets
+                float t1 = f_target(majPH, setZoneTop, 1, not iCompat, iMaxTgtAge)
+                float t2 = na(t1) ? na : f_target(majPH, t1, 1, not iCompat, iMaxTgtAge)
+                float proj = na(supLevel) ? na : resLevel + (resLevel - supLevel)
+                if na(t1) and iAllowProj and not na(proj) and proj > setZoneTop
+                    t1 := proj
+                    setTp1Proj := true
+                else if not na(t1) and na(t2) and iAllowProj and not na(proj) and proj > t1
+                    t2 := proj
+                    setTp2Proj := true
+                setTp1 := t1
+                setTp2 := t2
+            else
+                setTp1 := na
+                setTp2 := na
+            setHit := false
+            setRtc := false
+            setReady := false
+            // Move-away on the confirmation bar can only be judged by its CLOSE (the last price).
+            setMoved := iCompat or close >= setZoneTop + setMoveDist
+            evBuyMoved := setMoved and not iCompat
+            retestStatus := "PENDING"
+            state := ST_BUY_CONF
+            evBuyConf := true
+            lastEvent := "BUY BREAKOUT CONFIRMED: 5M close " + f_fmt(close) + " > trigger " + f_fmt(buyTrig)
+            resLevel := na
+            resBar   := na
+        else if not na(sellTrig) and close < sellTrig
+            // ── SELL CONFIRMED (unchanged rule) ──
+            float tol = f_dist(iEntMode, iEntUsd, iEntAtr, atr)
+            setDir       := -1
+            setLevel     := supLevel
+            setTrig      := sellTrig
+            setConfBar   := bar_index
+            setConfTime  := time
+            setConfClose := close
+            setZoneTop   := supLevel + tol
+            setZoneBot   := sellTrig - tol
+            setReclaim   := f_dist(iRecMode, iRecUsd, iRecAtr, atr)
+            setMoveDist  := f_dist(iMoveMode, iMoveUsd, iMoveAtr, atr)
+            float mi = iCompat ? f_lastAboveAny(minPH, supLevel) : f_invFresh(minPH, supLevel, -1, iMaxInvAge)
+            float baseInv = na(mi) and iCompat ? resLevel : mi
+            setInv := na(baseInv) ? na : baseInv + iInvBufAtr * atr
+            setTp1Proj := false
+            setTp2Proj := false
+            if iShowTargets
+                float t1 = f_target(majPL, setZoneBot, -1, not iCompat, iMaxTgtAge)
+                float t2 = na(t1) ? na : f_target(majPL, t1, -1, not iCompat, iMaxTgtAge)
+                float proj = na(resLevel) ? na : supLevel - (resLevel - supLevel)
+                if na(t1) and iAllowProj and not na(proj) and proj < setZoneBot
+                    t1 := proj
+                    setTp1Proj := true
+                else if not na(t1) and na(t2) and iAllowProj and not na(proj) and proj < t1
+                    t2 := proj
+                    setTp2Proj := true
+                setTp1 := t1
+                setTp2 := t2
+            else
+                setTp1 := na
+                setTp2 := na
+            setHit := false
+            setRtc := false
+            setReady := false
+            setMoved := iCompat or close <= setZoneBot - setMoveDist
+            evSellMoved := setMoved and not iCompat
+            retestStatus := "PENDING"
+            state := ST_SELL_CONF
+            evSellConf := true
+            lastEvent := "SELL BREAKOUT CONFIRMED: 5M close " + f_fmt(close) + " < trigger " + f_fmt(sellTrig)
+            supLevel := na
+            supBar   := na
+        else
+            float dB = na(buyTrig) ? na : buyTrig - close
+            float dS = na(sellTrig) ? na : close - sellTrig
+            bool nearB = not na(dB) and dB <= armDist
+            bool nearS = not na(dS) and dS <= armDist
+            if nearB and (not nearS or dB <= dS)
+                state := ST_BUY_ARMED
+            else if nearS
+                state := ST_SELL_ARMED
+            else if not na(resLevel) and not na(supLevel) and close < resLevel and close > supLevel and (resLevel - supLevel) <= iRangeMaxAtr * atr
+                state := ST_RANGE
+            else
+                state := ST_WAIT
+
+    evBuyArmed  := state == ST_BUY_ARMED and prevState != ST_BUY_ARMED
+    evSellArmed := state == ST_SELL_ARMED and prevState != ST_SELL_ARMED
+
+// ────────────────────
+// PLOTS (order of the first 11 identical to v1 for side-by-side comparison)
+// ────────────────────
+bool showHist = iDisplayMode == DM_AUDIT or iShowMarkers
+float curBuyTrig  = setDir == 1 ? setTrig : (setDir == 0 and not na(resLevel)) ? resLevel + resBuf : na
+float curSellTrig = setDir == -1 ? setTrig : (setDir == 0 and not na(supLevel)) ? supLevel - supBuf : na
+plot(curBuyTrig,  "BUY Trigger",       display = display.data_window, editable = false)
+plot(curSellTrig, "SELL Trigger",      display = display.data_window, editable = false)
+plot(setZoneTop,  "Entry Zone Top",    display = display.data_window, editable = false)
+plot(setZoneBot,  "Entry Zone Bottom", display = display.data_window, editable = false)
+plot(setInv,      "Invalidation",      display = display.data_window, editable = false)
+plot(iShowEma ? ema : na, "EMA20", color = color.new(#F7C948, 20), linewidth = 1)
+plotshape(showHist and evBuyConf,  "BUY breakout confirmed",  shape.triangleup,   location.belowbar, color.new(C_BULL, 40), size = size.tiny, text = "BO", textcolor = color.new(C_BULL, 40))
+plotshape(showHist and evSellConf, "SELL breakout confirmed", shape.triangledown, location.abovebar, color.new(C_BEAR, 40), size = size.tiny, text = "BO", textcolor = color.new(C_BEAR, 40))
+plotshape(showHist and evBuyHit,   "BUY zone hit",   shape.circle, location.belowbar, color.new(C_BULL, 40), size = size.tiny)
+plotshape(showHist and evSellHit,  "SELL zone hit",  shape.circle, location.abovebar, color.new(C_BEAR, 40), size = size.tiny)
+plotshape(showHist and (evBuyInv or evSellInv), "Invalidated", shape.xcross, location.abovebar, C_NEUT, size = size.tiny)
+plotshape(showHist and (evBuyMoved or evSellMoved), "Moved away", shape.diamond, location.bottom, color.new(C_NEUT, 30), size = size.tiny)
+plotshape(showHist and evBuyRtc,   "BUY RETEST CONFIRMED",  shape.labelup,   location.belowbar, C_BULL, size = size.small, text = "BUY RTC", textcolor = color.white)
+plotshape(showHist and evSellRtc,  "SELL RETEST CONFIRMED", shape.labeldown, location.abovebar, C_BEAR, size = size.small, text = "SELL RTC", textcolor = color.white)
+plotshape(showHist and evUnknown,  "Intrabar order unknown", shape.square, location.top, C_WARN, size = size.tiny, text = "?", textcolor = C_WARN)
+plot(setTp1,      "TP1",          display = display.data_window, editable = false)
+plot(setTp2,      "TP2",          display = display.data_window, editable = false)
+plot(setRtcClose, "Retest Close", display = display.data_window, editable = false)
+plot(state,       "State code",   display = display.data_window, editable = false)
+
+// ────────────────────
+// ALERTS - transitions on completed bars only
+// ────────────────────
+alertcondition(evBuyArmed,  "BUY ARMED",  '{{ticker}} {{interval}} | BUY ARMED (not an entry) | close {{close}} | BUY trigger {{plot("BUY Trigger")}}')
+alertcondition(evSellArmed, "SELL ARMED", '{{ticker}} {{interval}} | SELL ARMED (not an entry) | close {{close}} | SELL trigger {{plot("SELL Trigger")}}')
+alertcondition(evBuyConf,   "BUY CONFIRMED",  '{{ticker}} {{interval}} | BUY BREAKOUT CONFIRMED — WAIT FOR RETEST | close {{close}} | zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} | invalidation {{plot("Invalidation")}}')
+alertcondition(evSellConf,  "SELL CONFIRMED", '{{ticker}} {{interval}} | SELL BREAKOUT CONFIRMED — WAIT FOR RETEST | close {{close}} | zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} | invalidation {{plot("Invalidation")}}')
+alertcondition(evBuyMoved,  "BUY MOVED AWAY",  '{{ticker}} {{interval}} | BUY MOVED AWAY — a return to {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} can now count as a retest')
+alertcondition(evSellMoved, "SELL MOVED AWAY", '{{ticker}} {{interval}} | SELL MOVED AWAY — a return to {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} can now count as a retest')
+alertcondition(evBuyReady,  "BUY RETEST READY",  '{{ticker}} {{interval}} | BUY RETEST READY — price near zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} | not an entry yet')
+alertcondition(evSellReady, "SELL RETEST READY", '{{ticker}} {{interval}} | SELL RETEST READY — price near zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} | not an entry yet')
+alertcondition(evBuyHit,    "BUY ENTRY ZONE HIT",  '{{ticker}} {{interval}} | BUY ZONE HIT — WAIT FOR 5M REJECTION | close {{close}} | zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}}')
+alertcondition(evSellHit,   "SELL ENTRY ZONE HIT", '{{ticker}} {{interval}} | SELL ZONE HIT — WAIT FOR 5M REJECTION | close {{close}} | zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}}')
+alertcondition(evBuyRtc,    "BUY RETEST CONFIRMED",  '*** {{ticker}} {{interval}} | BUY RETEST CONFIRMED | retest close {{plot("Retest Close")}} | zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} | invalidation {{plot("Invalidation")}} | TP1 {{plot("TP1")}} | ANALYSIS ONLY - NO ORDER PLACED')
+alertcondition(evSellRtc,   "SELL RETEST CONFIRMED", '*** {{ticker}} {{interval}} | SELL RETEST CONFIRMED | retest close {{plot("Retest Close")}} | zone {{plot("Entry Zone Bottom")}}-{{plot("Entry Zone Top")}} | invalidation {{plot("Invalidation")}} | TP1 {{plot("TP1")}} | ANALYSIS ONLY - NO ORDER PLACED')
+alertcondition(evBuyInv,    "BUY INVALIDATED",  '{{ticker}} {{interval}} | BUY INVALIDATED | close {{close}} | setup cleared, back to WAIT')
+alertcondition(evSellInv,   "SELL INVALIDATED", '{{ticker}} {{interval}} | SELL INVALIDATED | close {{close}} | setup cleared, back to WAIT')
+alertcondition(evUnknown,   "INTRABAR ORDER UNKNOWN", '{{ticker}} {{interval}} | INTRABAR ORDER UNKNOWN inside active setup — no retest confirmation taken from this bar')
+
+f_alertMsg(string evt) =>
+    syminfo.ticker + " " + timeframe.period + "m | " + evt + " | close " + f_fmt(close) +
+     " | zone " + f_fmt(setZoneBot) + "-" + f_fmt(setZoneTop) + " | invalidation " + f_fmt(setInv) +
+     " | TP1 " + f_fmt(setTp1) + " | " + lastEvent + " | ANALYSIS ONLY - NO ORDER PLACED"
+
+if iUseAlertFn and barstate.isconfirmed
+    if evBuyArmed
+        alert(f_alertMsg("BUY ARMED"), alert.freq_once_per_bar_close)
+    if evSellArmed
+        alert(f_alertMsg("SELL ARMED"), alert.freq_once_per_bar_close)
+    if evBuyConf
+        alert(f_alertMsg("BUY BREAKOUT CONFIRMED — WAIT FOR RETEST"), alert.freq_once_per_bar_close)
+    if evSellConf
+        alert(f_alertMsg("SELL BREAKOUT CONFIRMED — WAIT FOR RETEST"), alert.freq_once_per_bar_close)
+    if evBuyMoved
+        alert(f_alertMsg("BUY MOVED AWAY"), alert.freq_once_per_bar_close)
+    if evSellMoved
+        alert(f_alertMsg("SELL MOVED AWAY"), alert.freq_once_per_bar_close)
+    if evBuyReady
+        alert(f_alertMsg("BUY RETEST READY"), alert.freq_once_per_bar_close)
+    if evSellReady
+        alert(f_alertMsg("SELL RETEST READY"), alert.freq_once_per_bar_close)
+    if evBuyHit
+        alert(f_alertMsg("BUY ZONE HIT — WAIT FOR 5M REJECTION"), alert.freq_once_per_bar_close)
+    if evSellHit
+        alert(f_alertMsg("SELL ZONE HIT — WAIT FOR 5M REJECTION"), alert.freq_once_per_bar_close)
+    if evBuyRtc
+        alert("*** " + f_alertMsg("BUY RETEST CONFIRMED | retest close " + f_fmt(setRtcClose)), alert.freq_once_per_bar_close)
+    if evSellRtc
+        alert("*** " + f_alertMsg("SELL RETEST CONFIRMED | retest close " + f_fmt(setRtcClose)), alert.freq_once_per_bar_close)
+    if evBuyInv
+        alert(f_alertMsg("BUY INVALIDATED"), alert.freq_once_per_bar_close)
+    if evSellInv
+        alert(f_alertMsg("SELL INVALIDATED"), alert.freq_once_per_bar_close)
+    if evUnknown
+        alert(f_alertMsg("INTRABAR ORDER UNKNOWN: " + lastUnknown), alert.freq_once_per_bar_close)
+
+// ────────────────────
+// DRAWINGS - rebuilt on the last bar only (one set of objects at any time)
+// ────────────────────
+var array<line>  gLines  = array.new<line>()
+var array<label> gLabels = array.new<label>()
+var array<box>   gBoxes  = array.new<box>()
+
+if barstate.islast
+    for l in gLines
+        line.delete(l)
+    for lb in gLabels
+        label.delete(lb)
+    for b in gBoxes
+        box.delete(b)
+    array.clear(gLines)
+    array.clear(gLabels)
+    array.clear(gBoxes)
+
+    string sz = f_lblSize(iLblSize)
+    int xR = bar_index + iExt
+    int xZoneMin = bar_index - iZoneBack
+
+    if setDir == 0
+        if not na(resLevel)
+            f_hline(gLines, gLabels, resBar, xR, resLevel, C_BEAR, 2, line.style_solid, "RESISTANCE " + f_fmt(resLevel), label.style_label_upper_left, sz)
+            f_hline(gLines, gLabels, resBar, xR, resLevel + resBuf, C_BULL, 1, line.style_dashed, "BUY TRIGGER — 5M CLOSE REQUIRED " + f_fmt(resLevel + resBuf), label.style_label_lower_left, sz)
+            f_zone(gBoxes, math.max(resBar, xZoneMin), xR, resLevel, resLevel - resZone, C_BEAR, "BEARISH REACTION AREA — NOT A SELL", sz, 88, 1)
+        if not na(supLevel)
+            f_hline(gLines, gLabels, supBar, xR, supLevel, C_BULL, 2, line.style_solid, "SUPPORT " + f_fmt(supLevel), label.style_label_lower_left, sz)
+            f_hline(gLines, gLabels, supBar, xR, supLevel - supBuf, C_BEAR, 1, line.style_dashed, "SELL TRIGGER — 5M CLOSE REQUIRED " + f_fmt(supLevel - supBuf), label.style_label_upper_left, sz)
+            f_zone(gBoxes, math.max(supBar, xZoneMin), xR, supLevel + supZone, supLevel, C_BULL, "BULLISH REACTION AREA — NOT A BUY", sz, 88, 1)
+    else
+        bool isBuy = setDir == 1
+        color cDir = isBuy ? C_BULL : C_BEAR
+        string side = isBuy ? "BUY" : "SELL"
+        string zTxt = setRtc ? side + " RETEST CONFIRMED" :
+             setHit ? side + " ZONE HIT — WAIT FOR 5M REJECTION" :
+             setMoved ? side + " RETEST READY" : side + " BREAKOUT CONFIRMED — WAIT FOR RETEST"
+        // Strong highlight ONLY after a confirmed retest
+        f_zone(gBoxes, setConfBar, xR, setZoneTop, setZoneBot, cDir, zTxt, sz, setRtc ? 55 : 88, setRtc ? 2 : 1)
+        f_hline(gLines, gLabels, setConfBar, xR, setTrig, color.new(cDir, 30), 1, line.style_dashed, side + " TRIGGER (LOCKED) " + f_fmt(setTrig),
+             isBuy ? label.style_label_lower_left : label.style_label_upper_left, sz)
+        if not na(setInv)
+            f_hline(gLines, gLabels, setConfBar, xR, setInv, C_NEUT, 1, line.style_dotted, "STRUCTURAL INVALIDATION " + f_fmt(setInv),
+                 isBuy ? label.style_label_upper_left : label.style_label_lower_left, sz)
+        else
+            array.push(gLabels, label.new(xR, isBuy ? setZoneBot : setZoneTop, "INVALIDATION: N/A — NO RECENT STRUCTURAL INVALIDATION",
+                 color = color.new(color.black, 100), style = isBuy ? label.style_label_upper_left : label.style_label_lower_left, textcolor = C_NEUT, size = sz))
+        if not na(setMoveDist) and not setMoved
+            float awayLvl = isBuy ? setZoneTop + setMoveDist : setZoneBot - setMoveDist
+            f_hline(gLines, gLabels, setConfBar, xR, awayLvl, color.new(C_NEUT, 50), 1, line.style_dotted, "MOVE-AWAY LEVEL " + f_fmt(awayLvl),
+                 isBuy ? label.style_label_lower_left : label.style_label_upper_left, sz)
+        if iShowTargets
+            string t1Txt = setTp1Proj ? "TP1 — PROJECTED TARGET — LOWER CONFIDENCE " : "TP1 — STRUCTURE TARGET "
+            string t2Txt = setTp2Proj ? "TP2 — PROJECTED TARGET — LOWER CONFIDENCE " : "TP2 — STRUCTURE TARGET "
+            f_hline(gLines, gLabels, setConfBar, xR, setTp1, color.new(cDir, 40), 1, line.style_dotted, t1Txt + f_fmt(setTp1), label.style_label_left, sz)
+            f_hline(gLines, gLabels, setConfBar, xR, setTp2, color.new(cDir, 40), 1, line.style_dotted, t2Txt + f_fmt(setTp2), label.style_label_left, sz)
+        if isBuy and not na(supLevel)
+            f_hline(gLines, gLabels, supBar, xR, supLevel, color.new(C_BULL, 50), 1, line.style_solid, "SUPPORT " + f_fmt(supLevel), label.style_label_lower_left, sz)
+        if not isBuy and not na(resLevel)
+            f_hline(gLines, gLabels, resBar, xR, resLevel, color.new(C_BEAR, 50), 1, line.style_solid, "RESISTANCE " + f_fmt(resLevel), label.style_label_upper_left, sz)
+
+// ────────────────────
+// DASHBOARD
+// ────────────────────
+f_pos(string p) =>
+    p == "Top Left" ? position.top_left : p == "Bottom Right" ? position.bottom_right : p == "Bottom Left" ? position.bottom_left : position.top_right
+
+var table dash = table.new(f_pos(iDashPos), 2, 60, bgcolor = color.new(C_BG, 8), frame_color = color.new(C_NEUT, 60), frame_width = 1,
+     border_color = color.new(C_NEUT, 88), border_width = 1)
+
+if barstate.islast and iShowDash
+    table.clear(dash, 0, 0, 1, 59)
+    string ts = f_lblSize(iDashSize)
+    int r = 0
+    table.cell(dash, 0, r, "XAUUSD 5M STRUCTURE ENGINE v1.1" + (iCompat ? "  [v1 COMPAT TEST]" : ""), text_color = C_TXT, text_size = ts, text_halign = text.align_center)
+    table.merge_cells(dash, 0, r, 1, r)
+    r += 1
+    if not tfOk
+        table.cell(dash, 0, r, "⚠ DESIGNED FOR XAUUSD 5M (chart is " + timeframe.period + ")" + (iDisableOutside ? " — SIGNALS DISABLED" : ""), text_color = color.white, bgcolor = C_BEAR, text_size = ts)
+        table.merge_cells(dash, 0, r, 1, r)
+        r += 1
+    if not isGold
+        table.cell(dash, 0, r, "⚠ DESIGNED FOR XAUUSD — VERIFY SETTINGS" + (iDisableOutside ? " — SIGNALS DISABLED" : ""), text_color = color.white, bgcolor = C_BEAR, text_size = ts)
+        table.merge_cells(dash, 0, r, 1, r)
+        r += 1
+
+    int d = setDir
+    int s5 = f_classify(lastPH5, prevPH5, lastPL5, prevPL5, close)
+    string mom = (close > ema and ema > ema[3]) ? "UP (close > EMA20, EMA rising)" : (close < ema and ema < ema[3]) ? "DOWN (close < EMA20, EMA falling)" : "NEUTRAL"
+    float bT = d == 0 and not na(resLevel) ? resLevel + resBuf : d == 1 ? setTrig : na
+    float sT = d == 0 and not na(supLevel) ? supLevel - supBuf : d == -1 ? setTrig : na
+
+    // MARKET
+    f_hdr(dash, r, "MARKET")
+    r += 1
+    f_row(dash, r, "1H Context", f_structName(h1Code, true) + "  (context only)", f_structColor(h1Code))
+    r += 1
+    f_row(dash, r, "15M Context", f_structName(m15Code, false) + "  (context only)", f_structColor(m15Code))
+    r += 1
+    f_row(dash, r, "5M Structure", f_structName(s5, false), f_structColor(s5))
+    r += 1
+    f_row(dash, r, "5M Momentum", mom, C_TXT)
+    r += 1
+    f_row(dash, r, "ATR(" + str.tostring(iAtrLen) + ")", f_fmt(atr), C_TXT)
+    r += 1
+
+    // CURRENT MAP (top to bottom in price order)
+    f_hdr(dash, r, "CURRENT MAP")
+    r += 1
+    f_row(dash, r, "Resistance", f_fmt(resLevel), color.new(C_BEAR, 20))
+    r += 1
+    f_row(dash, r, "BUY Trigger", d == -1 ? "inactive (SELL setup active)" : na(bT) ? "N/A" : f_fmt(bT) + (d == 1 ? " (LOCKED)" : "  (" + f_fmt1(bT - close) + " / " + f_fmt1((bT - close) / atr) + " ATR away)"), C_TXT)
+    r += 1
+    f_row(dash, r, "Current Price", f_fmt(close), color.white)
+    r += 1
+    f_row(dash, r, "SELL Trigger", d == 1 ? "inactive (BUY setup active)" : na(sT) ? "N/A" : f_fmt(sT) + (d == -1 ? " (LOCKED)" : "  (" + f_fmt1(close - sT) + " / " + f_fmt1((close - sT) / atr) + " ATR away)"), C_TXT)
+    r += 1
+    f_row(dash, r, "Support", f_fmt(supLevel), color.new(C_BULL, 20))
+    r += 1
+
+    // SETUP
+    f_hdr(dash, r, "SETUP")
+    r += 1
+    string stTxt = f_stateName(state) + (rebuildPending and d == 0 ? " (rebuilding structure)" : "") + (not sigAllowed ? " (signals disabled)" : "")
+    table.cell(dash, 0, r, "State", text_color = C_NEUT, text_size = ts, text_halign = text.align_left)
+    table.cell(dash, 1, r, stTxt, text_color = color.white, bgcolor = f_stateColor(state), text_size = ts, text_halign = text.align_left)
+    r += 1
+    string sideTxt = d == 1 ? "BUY" : d == -1 ? "SELL" : ""
+    f_row(dash, r, "Breakout Confirmed", d != 0 ? sideTxt + " — " + str.format_time(setConfTime, "HH:mm", "UTC") + " UTC close " + f_fmt(setConfClose) : "NO", C_TXT)
+    r += 1
+    f_row(dash, r, "Moved Away", d == 0 ? "—" : setMoved ? "YES" : "NO (needs " + f_fmt(d == 1 ? setZoneTop + setMoveDist : setZoneBot - setMoveDist) + ")", C_TXT)
+    r += 1
+    f_row(dash, r, "Retest Ready", d == 0 ? "—" : setMoved and not setHit ? "YES" : setHit ? "passed" : "NO", C_TXT)
+    r += 1
+    f_row(dash, r, "Zone Hit", d == 0 ? "—" : setHit ? "YES" : "NO", C_TXT)
+    r += 1
+    f_row(dash, r, "Retest Confirmed", d == 0 ? "—" : setRtc ? "YES (" + iRetestMode + ")" : "NO (" + iRetestMode + ")", setRtc ? (d == 1 ? C_BULL : C_BEAR) : C_TXT)
+    r += 1
+    f_row(dash, r, "Invalidation", d == 0 ? "N/A" : na(setInv) ? "N/A — NO RECENT STRUCTURAL INVALIDATION" : f_fmt(setInv), C_NEUT)
+    r += 1
+
+    // TRADE REFERENCE
+    f_hdr(dash, r, "TRADE REFERENCE (analysis, not a broker fill)")
+    r += 1
+    float worst = d == 1 ? setZoneTop : setZoneBot
+    float mid = (setZoneTop + setZoneBot) / 2
+    f_row(dash, r, "Entry Zone", d != 0 ? f_fmt(setZoneBot) + " – " + f_fmt(setZoneTop) + "  (trigger " + f_fmt(setTrig) + ")" : "INACTIVE", C_TXT)
+    r += 1
+    f_row(dash, r, "Retest Confirmation Close", setRtc ? f_fmt(setRtcClose) : "N/A", C_TXT)
+    r += 1
+    f_row(dash, r, "TP1", d != 0 and not na(setTp1) ? f_fmt(setTp1) + (setTp1Proj ? " (PROJECTED — LOWER CONF.)" : " (STRUCTURE)") : "N/A", C_TXT)
+    r += 1
+    f_row(dash, r, "TP2", d != 0 and not na(setTp2) ? f_fmt(setTp2) + (setTp2Proj ? " (PROJECTED — LOWER CONF.)" : " (STRUCTURE)") : "N/A", C_TXT)
+    r += 1
+    string rrTxt = d == 0 ? "N/A" : "trig " + f_fmt(f_rr(d, setTrig, setInv, setTp1)) + " | mid " + f_fmt(f_rr(d, mid, setInv, setTp1)) + " | worst " + f_fmt(f_rr(d, worst, setInv, setTp1))
+    f_row(dash, r, "R:R to TP1", rrTxt, C_TXT)
+    r += 1
+    f_row(dash, r, "R:R @ retest close", setRtc ? f_fmt(f_rr(d, setRtcClose, setInv, setTp1)) : "N/A", C_TXT)
+    r += 1
+    float refEntry = setRtc ? setRtcClose : worst
+    float stopDist = d == 0 or na(setInv) ? na : math.abs(refEntry - setInv) + iSpread
+    f_row(dash, r, "Stop dist (" + (setRtc ? "retest close" : "worst edge") + " + spread)", f_fmt(stopDist), C_TXT)
+    r += 1
+    f_row(dash, r, "Risk $" + str.tostring(iRisk1) + " lot", f_lotTxt(iRisk1, stopDist), C_TXT)
+    r += 1
+    f_row(dash, r, "Risk $" + str.tostring(iRisk2) + " lot", f_lotTxt(iRisk2, stopDist), C_TXT)
+    r += 1
+    f_row(dash, r, "Risk " + str.tostring(iRiskPct) + "% ($" + str.tostring(iAcct * iRiskPct / 100, "0") + ") lot", f_lotTxt(iAcct * iRiskPct / 100, stopDist), C_TXT)
+    r += 1
+    f_row(dash, r, "Note", "MANUAL RISK ESTIMATE — NOT BROKER ACCOUNT DATA", C_WARN)
+    r += 1
+
+    // SYSTEM
+    f_hdr(dash, r, "SYSTEM")
+    r += 1
+    f_row(dash, r, "Last Event", lastEvent, C_TXT)
+    r += 1
+    f_row(dash, r, "Intrabar", "last unknown: " + lastUnknown + (iUse1m ? " | 1M seq ON" : " | 1M seq OFF"), C_NEUT)
+    r += 1
+    f_row(dash, r, "HTF", "1H / 15M = CONTEXT ONLY (never create or block signals)", C_NEUT)
+    r += 1
+    f_row(dash, r, "Feed", syminfo.prefix + ":" + syminfo.ticker + " | volume = tick (context only) " + (na(volAvg) or volAvg == 0 ? "" : str.tostring(volume / volAvg, "0.00") + "x"), C_NEUT)
+    r += 1
+    f_row(dash, r, "Mode", "5M confirmed-close mode ON | " + iDisplayMode, C_NEUT)
