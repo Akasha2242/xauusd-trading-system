@@ -35,3 +35,11 @@ def load(start=None, end=None, tfs=TFS):
     for tf in tfs:
         T[tf] = aggregate(bars.time, bars.open, bars.high, bars.low, bars.close, tf, spr)
     return Data(ctx5, spr, T)
+
+
+def from_bars(bars, spr=None, sem=None, tfs=TFS):
+    """Data from an in-memory Bars object (tests / holdout)."""
+    from ..config import PineSemantics
+    spr = spr if spr is not None else [0.5] * len(bars.time)
+    ctx5 = build_context(bars, EngineParams(), LabConst(), sem or PineSemantics(), with_htf=False)
+    return Data(ctx5, spr, {tf: aggregate(bars.time, bars.open, bars.high, bars.low, bars.close, tf, spr) for tf in tfs})

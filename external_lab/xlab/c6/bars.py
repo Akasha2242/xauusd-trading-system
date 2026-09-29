@@ -4,8 +4,9 @@ Alignment:
   15M / 30M / 1H : UTC-aligned buckets (OANDA's 17:00 New York session open is on the hour in both DST regimes).
   4H             : 4-hour blocks counted from the feed-day open (17:00 New York), DST-aware.
   D              : the feed trading day (17:00 New York boundary), identical to the existing nyKey.
-A bar exists only if at least one M5 bar exists in its bucket (no fill). A bar is KNOWN at the close time of
-its last M5 bar (`known_at`); HTF information is attached to lower-TF decisions only through `last_known`.
+A bar exists only if at least one M5 bar exists in its bucket (no fill). A bar is KNOWN (`known_at`) when the next
+bucket's first M5 bar opens (strictly causal even if M5 bars are missing at the end of a bucket); HTF information
+is attached to lower-TF decisions only through `last_known`.
 """
 from __future__ import annotations
 
@@ -70,7 +71,9 @@ def aggregate(t5, o5, h5, l5, c5, tf, spr5=None, atr_len=14):
             L[-1] = min(L[-1], l5[i])
             C[-1] = c5[i]
             La[-1] = i
-    K = [t5[j] + BAR5 for j in La]
+    # strictly causal: a bucket is known to be complete only when the NEXT bucket's first M5 bar opens
+    # (if M5 bars are missing at the end of a bucket, its last M5 close would be too early)
+    K = [t5[F[k + 1]] for k in range(len(F) - 1)] + [t5[La[-1]] + BAR5]
     b = TFBars(tf, T, O, H, L, C, F, La, K, S)
     b.atr = ta.atr(H, L, C, atr_len)
     return b
