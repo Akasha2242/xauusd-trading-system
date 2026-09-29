@@ -1,0 +1,515 @@
+{
+ "folds": [
+  [
+   "W1",
+   "2024-01-01T00:00:00Z",
+   "2025-01-01T00:00:00Z"
+  ],
+  [
+   "W2",
+   "2025-01-01T00:00:00Z",
+   "2026-01-01T00:00:00Z"
+  ],
+  [
+   "W3",
+   "2026-01-01T00:00:00Z",
+   "2026-08-31T00:00:00Z"
+  ]
+ ],
+ "train_start": "2020-01-05T23:00:00Z",
+ "min_train": 150,
+ "selection": "max(train BASE net exp - 1 SE) among n_train >= 150; FLAT if <= 0",
+ "exits": {
+  "C0": [
+   "final",
+   0.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "X01": [
+   "tp1",
+   0.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "X03": [
+   "R",
+   1.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "X07": [
+   "R",
+   1.0,
+   false,
+   0.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "X11": [
+   "final",
+   0.0,
+   true,
+   1.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "X12": [
+   "final",
+   0.0,
+   true,
+   0.5,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "X28": [
+   "final",
+   0.0,
+   true,
+   0.25,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "X14": [
+   "none",
+   0.0,
+   false,
+   0.0,
+   1.0,
+   3.0,
+   0,
+   0.0
+  ],
+  "X15": [
+   "none",
+   0.0,
+   false,
+   0.0,
+   1.0,
+   6.0,
+   0,
+   0.0
+  ],
+  "X24": [
+   "none",
+   0.0,
+   false,
+   0.0,
+   1.0,
+   2.0,
+   0,
+   0.0
+  ],
+  "X25": [
+   "none",
+   0.0,
+   false,
+   0.0,
+   1.0,
+   4.0,
+   0,
+   0.0
+  ],
+  "X26": [
+   "none",
+   0.0,
+   false,
+   0.0,
+   0.5,
+   3.0,
+   0,
+   0.0
+  ],
+  "X27": [
+   "none",
+   0.0,
+   false,
+   0.0,
+   2.0,
+   3.0,
+   0,
+   0.0
+  ],
+  "X16": [
+   "final",
+   0.0,
+   true,
+   0.0,
+   1.0,
+   3.0,
+   0,
+   0.0
+  ],
+  "X17": [
+   "final",
+   0.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   12,
+   0.0
+  ],
+  "X18": [
+   "final",
+   0.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   48,
+   0.0
+  ],
+  "X21": [
+   "final",
+   0.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   6,
+   0.0
+  ],
+  "X22": [
+   "final",
+   0.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   24,
+   0.0
+  ],
+  "X23": [
+   "R",
+   1.0,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   12,
+   0.0
+  ],
+  "X20": [
+   "none",
+   0.0,
+   false,
+   0.0,
+   1.0,
+   3.0,
+   0,
+   1.0
+  ],
+  "X29": [
+   "R",
+   0.75,
+   true,
+   0.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "G04x": [
+   "R",
+   2.0,
+   false,
+   0.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ],
+  "G08x": [
+   "R",
+   3.0,
+   false,
+   0.0,
+   0.0,
+   0.0,
+   0,
+   0.0
+  ]
+ },
+ "grid": [
+  {
+   "id": "C0",
+   "engine": "G0",
+   "exit": "C0",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X01",
+   "engine": "G0",
+   "exit": "X01",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X03",
+   "engine": "G0",
+   "exit": "X03",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X07",
+   "engine": "G0",
+   "exit": "X07",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X11",
+   "engine": "G0",
+   "exit": "X11",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X12",
+   "engine": "G0",
+   "exit": "X12",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X28",
+   "engine": "G0",
+   "exit": "X28",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X14",
+   "engine": "G0",
+   "exit": "X14",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X15",
+   "engine": "G0",
+   "exit": "X15",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X24",
+   "engine": "G0",
+   "exit": "X24",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X25",
+   "engine": "G0",
+   "exit": "X25",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X26",
+   "engine": "G0",
+   "exit": "X26",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X27",
+   "engine": "G0",
+   "exit": "X27",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X16",
+   "engine": "G0",
+   "exit": "X16",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X17",
+   "engine": "G0",
+   "exit": "X17",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X18",
+   "engine": "G0",
+   "exit": "X18",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X21",
+   "engine": "G0",
+   "exit": "X21",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X22",
+   "engine": "G0",
+   "exit": "X22",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X23",
+   "engine": "G0",
+   "exit": "X23",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X20",
+   "engine": "G0",
+   "exit": "X20",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "X29",
+   "engine": "G0",
+   "exit": "X29",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "T20_X14",
+   "engine": "G0",
+   "exit": "X14",
+   "filter": "trend20",
+   "side": "both"
+  },
+  {
+   "id": "T20_X24",
+   "engine": "G0",
+   "exit": "X24",
+   "filter": "trend20",
+   "side": "both"
+  },
+  {
+   "id": "T20_X25",
+   "engine": "G0",
+   "exit": "X25",
+   "filter": "trend20",
+   "side": "both"
+  },
+  {
+   "id": "T20_X17",
+   "engine": "G0",
+   "exit": "X17",
+   "filter": "trend20",
+   "side": "both"
+  },
+  {
+   "id": "T20_X26",
+   "engine": "G0",
+   "exit": "X26",
+   "filter": "trend20",
+   "side": "both"
+  },
+  {
+   "id": "T20_X21",
+   "engine": "G0",
+   "exit": "X21",
+   "filter": "trend20",
+   "side": "both"
+  },
+  {
+   "id": "T20L_X14",
+   "engine": "G0",
+   "exit": "X14",
+   "filter": "trend20",
+   "side": "long"
+  },
+  {
+   "id": "T20S_X14",
+   "engine": "G0",
+   "exit": "X14",
+   "filter": "trend20",
+   "side": "short"
+  },
+  {
+   "id": "S_C0",
+   "engine": "G0",
+   "exit": "C0",
+   "filter": "none",
+   "side": "short"
+  },
+  {
+   "id": "L_X14",
+   "engine": "G0",
+   "exit": "X14",
+   "filter": "none",
+   "side": "long"
+  },
+  {
+   "id": "K10_X14",
+   "engine": "G0",
+   "exit": "X14",
+   "filter": "cost10",
+   "side": "both"
+  },
+  {
+   "id": "ZN_C0",
+   "engine": "G0",
+   "exit": "C0",
+   "filter": "zone_narrow",
+   "side": "both"
+  },
+  {
+   "id": "H1_X14",
+   "engine": "G0",
+   "exit": "X14",
+   "filter": "h1_with",
+   "side": "both"
+  },
+  {
+   "id": "G8_2R",
+   "engine": "G8",
+   "exit": "G04x",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "G8_3R",
+   "engine": "G8",
+   "exit": "G08x",
+   "filter": "none",
+   "side": "both"
+  },
+  {
+   "id": "G8_T20_X14",
+   "engine": "G8",
+   "exit": "X14",
+   "filter": "trend20",
+   "side": "both"
+  }
+ ]
+}
