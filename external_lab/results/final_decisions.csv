@@ -1,0 +1,7 @@
+variant,name,devval_stage,final,t1_live_touch_allowed,devval_reject_reasons
+B0,B0 BASE CLOSE,REJECT,REJECT,,CONTROL clause: gross expectancy <= 0 over DEV+VAL -> the base logic has no gross edge
+T1,T1 TOUCH,REJECT,REJECT,False,dR vs B0 < 0 in DEV+VAL; gross expectancy <= 0 in DEV+VAL
+T2,T2 REJ + CONT,REJECT,REJECT,,gross expectancy <= 0 in DEV+VAL
+T3,T3 ROLLOVER EXCL,REJECT,REJECT,,gross expectancy <= 0 in DEV+VAL
+T4,T4 TIME STOP,REJECT,REJECT,,gross expectancy <= 0 in DEV+VAL
+T5,T5 CALENDAR LEVELS,REJECT,REJECT,,gross expectancy <= 0 in DEV+VAL

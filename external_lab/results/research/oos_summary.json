@@ -1,0 +1,512 @@
+{
+ "meta": {
+  "component": "mid",
+  "pine_semantics": {
+   "pivot_left_strict": true,
+   "pivot_right_strict": false
+  },
+  "engine_start_utc": "2020-01-01 23:00",
+  "data_last_bar_utc": "2026-09-29 14:45",
+  "segments": {
+   "first_bar_utc": "2020-01-01T23:00:00Z",
+   "t0_utc": "2020-01-05T23:00:00Z",
+   "p_end_utc": "2026-08-31T00:00:00Z",
+   "dev": [
+    "2020-01-05T23:00:00Z",
+    "2023-12-31T00:00:00Z"
+   ],
+   "val": [
+    "2023-12-31T00:00:00Z",
+    "2025-05-04T00:00:00Z"
+   ],
+   "oos": [
+    "2025-05-04T00:00:00Z",
+    "2026-08-31T00:00:00Z"
+   ],
+   "raw_b1_utc": "2024-01-02T09:12:00Z",
+   "raw_b2_utc": "2025-05-02T04:36:00Z",
+   "rule": "research/23 \u00a73: 60/20/20 of P by calendar time, inner boundaries rounded to the nearest Sunday 00:00 UTC"
+  },
+  "costs": {
+   "spread": 0.5,
+   "slippage": 0.0
+  }
+ },
+ "metrics": {
+  "B0": {
+   "n": 1500,
+   "entered": 1500,
+   "net_exp": -0.06923396569994111,
+   "gross_exp": -0.017439398208301506,
+   "net_pf": 0.8084306237055694,
+   "gross_pf": 0.9463227746932809,
+   "total_net": -103.85094854991166,
+   "total_gross": -26.15909731245226,
+   "max_dd": 118.42176307782184,
+   "win_pct": 28.733333333333334,
+   "avg_win": 1.0168335534286133,
+   "avg_loss": -0.5071152573223987,
+   "buy_n": 811,
+   "sell_n": 689,
+   "buy_exp": -0.06974260158746168,
+   "sell_exp": -0.06863526656383159,
+   "buy_se": 0.02861779147071074,
+   "sell_se": 0.03515140993856994,
+   "half1_exp": -0.09603676238759212,
+   "half2_exp": -0.04243116901228985,
+   "half1_sum": -72.0275717906941,
+   "half2_sum": -31.823376759217386,
+   "exp_wo_best5": -0.08780222646914852,
+   "sd": 0.865821044435587,
+   "se": 0.022355403239299604,
+   "t_approx": -3.096967876572743,
+   "net_075": -0.09513124944576064,
+   "net_100_010": -0.13868825986256766,
+   "breakeven_spread": -0.16835161536117219,
+   "avg_cost": 0.05179456749163945,
+   "ambiguous": 2,
+   "ambig_upper_exp": -0.06727003493852853,
+   "time_exits": 0
+  },
+  "T1": {
+   "n": 1602,
+   "entered": 1602,
+   "net_exp": -0.06955751139008788,
+   "gross_exp": -0.015113754681631534,
+   "net_pf": 0.8056358752881941,
+   "gross_pf": 0.9525110105003379,
+   "total_net": -111.43113324692078,
+   "total_gross": -24.212234999973717,
+   "max_dd": 128.8811468987418,
+   "win_pct": 26.96629213483146,
+   "avg_win": 1.0691668649134363,
+   "avg_loss": -0.4900095887944664,
+   "buy_n": 859,
+   "sell_n": 743,
+   "buy_exp": -0.07330759483950046,
+   "sell_exp": -0.0652219505784518,
+   "buy_se": 0.028073273858223294,
+   "sell_se": 0.03404459073522091,
+   "half1_exp": -0.08534383103902492,
+   "half2_exp": -0.05377119174115063,
+   "half1_sum": -68.36040866225896,
+   "half2_sum": -43.070724584661654,
+   "exp_wo_best5": -0.08788486865193874,
+   "sd": 0.8728903312724828,
+   "se": 0.021808632143560703,
+   "t_approx": -3.189448606047752,
+   "net_075": -0.09677938974431587,
+   "net_100_010": -0.14281166431599174,
+   "breakeven_spread": -0.13880154121771007,
+   "avg_cost": 0.05444375670845624,
+   "ambiguous": 2,
+   "ambig_upper_exp": -0.06742581633529256,
+   "time_exits": 0
+  },
+  "T2": {
+   "n": 654,
+   "entered": 654,
+   "net_exp": -0.060735309759356836,
+   "gross_exp": -0.01688810825804773,
+   "net_pf": 0.8292860739982157,
+   "gross_pf": 0.948555548261317,
+   "total_net": -39.72089258261937,
+   "total_gross": -11.044822800763216,
+   "max_dd": 50.652463996748864,
+   "win_pct": 37.00305810397553,
+   "avg_win": 0.7973317449264855,
+   "avg_loss": -0.5647455700359927,
+   "buy_n": 373,
+   "sell_n": 281,
+   "buy_exp": -0.0960261343882342,
+   "sell_exp": -0.013890193792910994,
+   "buy_se": 0.03945253011375551,
+   "sell_se": 0.05349347041602689,
+   "half1_exp": -0.046277942991434055,
+   "half2_exp": -0.07519267652727943,
+   "half1_sum": -15.132887358198936,
+   "half2_sum": -24.588005224420375,
+   "exp_wo_best5": -0.09188909088261404,
+   "sd": 0.822912754179526,
+   "se": 0.03217843506873798,
+   "t_approx": -1.8874538065514086,
+   "net_075": -0.08265891051001144,
+   "net_100_010": -0.1188507361430583,
+   "breakeven_spread": -0.19257908919846958,
+   "avg_cost": 0.043847201501309066,
+   "ambiguous": 1,
+   "ambig_upper_exp": -0.05904628791413301,
+   "time_exits": 0
+  },
+  "T3": {
+   "n": 1446,
+   "entered": 1446,
+   "net_exp": -0.0651350721400845,
+   "gross_exp": -0.014155895236988583,
+   "net_pf": 0.8176946172164364,
+   "gross_pf": 0.9559865837121302,
+   "total_net": -94.18531431456219,
+   "total_gross": -20.469424512685492,
+   "max_dd": 108.74870629023131,
+   "win_pct": 28.907330567081605,
+   "avg_win": 1.0106448251794882,
+   "avg_loss": -0.5025630848634131,
+   "buy_n": 777,
+   "sell_n": 669,
+   "buy_exp": -0.06566606889539775,
+   "sell_exp": -0.06451835393548257,
+   "buy_se": 0.02914988539842401,
+   "sell_se": 0.035117577396152753,
+   "half1_exp": -0.07956723904420952,
+   "half2_exp": -0.05070290523595919,
+   "half1_sum": -57.527113828963486,
+   "half2_sum": -36.65820048559849,
+   "exp_wo_best5": -0.08331995406880735,
+   "sd": 0.857882365745308,
+   "se": 0.022560233705627597,
+   "t_approx": -2.887163005046207,
+   "net_075": -0.09062466059163223,
+   "net_100_010": -0.1334405226587108,
+   "breakeven_spread": -0.13883997444581106,
+   "avg_cost": 0.05097917690309573,
+   "ambiguous": 2,
+   "ambig_upper_exp": -0.06309779956600504,
+   "time_exits": 0
+  },
+  "T4": {
+   "n": 1500,
+   "entered": 1500,
+   "net_exp": -0.05709382079455361,
+   "gross_exp": -0.005299253302913995,
+   "net_pf": 0.810011234197615,
+   "gross_pf": 0.9800396810551331,
+   "total_net": -85.64073119183041,
+   "total_gross": -7.948879954370993,
+   "max_dd": 103.20173271407828,
+   "win_pct": 32.13333333333333,
+   "avg_win": 0.7575240912294637,
+   "avg_loss": -0.44279699721456983,
+   "buy_n": 811,
+   "sell_n": 689,
+   "buy_exp": -0.06439504483950736,
+   "sell_exp": -0.04849978204207497,
+   "buy_se": 0.02518017484052422,
+   "sell_se": 0.03224625642652519,
+   "half1_exp": -0.07674840127019784,
+   "half2_exp": -0.037439240318909016,
+   "half1_sum": -57.56130095264838,
+   "half2_sum": -28.07943023918176,
+   "exp_wo_best5": -0.07562147907243866,
+   "sd": 0.7789383060760969,
+   "se": 0.02011210058103826,
+   "t_approx": -2.8387795976110923,
+   "net_075": -0.08299110454037315,
+   "net_100_010": -0.12718064935784737,
+   "breakeven_spread": -0.051156458674641796,
+   "avg_cost": 0.051794567491639444,
+   "ambiguous": 2,
+   "ambig_upper_exp": -0.05512989003314107,
+   "time_exits": 340
+  },
+  "T5": {
+   "n": 1512,
+   "entered": 1512,
+   "net_exp": -0.06962630998267869,
+   "gross_exp": -0.01776209828538076,
+   "net_pf": 0.8072586742753901,
+   "gross_pf": 0.9453085650778786,
+   "total_net": -105.27498069381018,
+   "total_gross": -26.85629260749571,
+   "max_dd": 120.89533029596738,
+   "win_pct": 28.76984126984127,
+   "avg_win": 1.0136167811843835,
+   "avg_loss": -0.5071478927660326,
+   "buy_n": 824,
+   "sell_n": 688,
+   "buy_exp": -0.06586379587308008,
+   "sell_exp": -0.07413257688138354,
+   "buy_se": 0.028494261780124302,
+   "sell_se": 0.03502516079997045,
+   "half1_exp": -0.08745778221910286,
+   "half2_exp": -0.051794837746254214,
+   "half1_sum": -66.11808335764177,
+   "half2_sum": -39.156897336168186,
+   "exp_wo_best5": -0.08804801640031557,
+   "sd": 0.864962204506122,
+   "se": 0.02224442762431511,
+   "t_approx": -3.1300562621162262,
+   "net_075": -0.09555841583132738,
+   "net_100_010": -0.13915671355368942,
+   "breakeven_spread": -0.17123655893054102,
+   "avg_cost": 0.05186421169729776,
+   "ambiguous": 2,
+   "ambig_upper_exp": -0.06767796597334085,
+   "time_exits": 0
+  }
+ },
+ "paired": {
+  "T1": {
+   "dR": -7.580184697009116,
+   "nI": 200,
+   "sI": -14.163754529418151,
+   "nR": 98,
+   "sR": -6.583569832408922,
+   "nC": 0,
+   "sC": 0.0,
+   "nCommon": 1402,
+   "se": 14.946388598396743,
+   "z": -0.5071582775401826,
+   "nRR": 4,
+   "sRR": -1.6257920326321698,
+   "nT": 0,
+   "sT": 0.0,
+   "dExp": -0.0003235456901467676
+  },
+  "T2": {
+   "dR": 64.1300559672923,
+   "nI": 0,
+   "sI": 0.0,
+   "nR": 846,
+   "sR": -176.17358098576125,
+   "nC": 654,
+   "sC": -112.04352501846928,
+   "nCommon": 654,
+   "se": 33.53310485894941,
+   "z": 1.9124401464476108,
+   "nRR": 23,
+   "sRR": -7.723901768158496,
+   "nT": 0,
+   "sT": 0.0,
+   "dExp": 0.008498655940584278
+  },
+  "T3": {
+   "dR": 9.665634235349472,
+   "nI": 0,
+   "sI": 0.0,
+   "nR": 54,
+   "sR": -9.6656342353495,
+   "nC": 0,
+   "sC": 0.0,
+   "nCommon": 1446,
+   "se": 6.362459302292367,
+   "z": 1.519166375157321,
+   "nRR": 54,
+   "sRR": -9.6656342353495,
+   "nT": 0,
+   "sT": 0.0,
+   "dExp": 0.004098893559856612
+  },
+  "T4": {
+   "dR": 18.210217358081252,
+   "nI": 0,
+   "sI": 0.0,
+   "nR": 0,
+   "sR": 0.0,
+   "nC": 340,
+   "sC": 18.210217358081234,
+   "nCommon": 1500,
+   "se": 15.96495122246731,
+   "z": 1.1406372061102323,
+   "nRR": 0,
+   "sRR": 0.0,
+   "nT": 340,
+   "sT": 18.210217358081234,
+   "dExp": 0.012140144905387507
+  },
+  "T5": {
+   "dR": -1.4240321438985148,
+   "nI": 71,
+   "sI": -6.950286308092743,
+   "nR": 59,
+   "sR": -8.260454503031843,
+   "nC": 4,
+   "sC": -2.7342003388375846,
+   "nCommon": 1441,
+   "se": 10.022603197389845,
+   "z": -0.14208206349717317,
+   "nRR": 3,
+   "sRR": -1.173974857722988,
+   "nT": 0,
+   "sT": 0.0,
+   "dExp": -0.00039234428273757227
+  }
+ },
+ "reports": {
+  "T2": {
+   "b0_trades": 1500,
+   "b0_signals_removed_n": 846,
+   "b0_signals_removed_share": 0.564,
+   "removed_net_sumR_in_B0": -176.17358098576125
+  },
+  "T4": {
+   "time_exits_n": 340,
+   "time_exits_net_sumR": -8.004502435317207,
+   "b0_net_on_same_trades": -26.214719793398455,
+   "time_exits_without_b0_counterpart": 0
+  },
+  "T5": {
+   "adoptions_by_origin": {
+    "PDH": 303,
+    "PWH": 48,
+    "PDL": 299,
+    "ASH": 304,
+    "PWL": 58,
+    "ASL": 304
+   },
+   "breakouts_by_origin": {
+    "PIV": 3726,
+    "MEM": 373,
+    "PDL": 21,
+    "ASH": 50,
+    "ASL": 34,
+    "PDH": 34,
+    "PWL": 1,
+    "PWH": 2
+   },
+   "trades_by_origin": {
+    "PIV": {
+     "n": 1319,
+     "sumR": -98.13049496392351,
+     "exp": -0.07439764591654549
+    },
+    "ASH": {
+     "n": 19,
+     "sumR": -2.5693642521299918,
+     "exp": -0.13522969748052588
+    },
+    "MEM": {
+     "n": 137,
+     "sumR": -3.3834511121911373,
+     "exp": -0.024696723446650637
+    },
+    "PWL": {
+     "n": 1,
+     "sumR": -0.4388912221755582,
+     "exp": -0.4388912221755582
+    },
+    "PDH": {
+     "n": 14,
+     "sumR": -0.6076145826035594,
+     "exp": -0.043401041614539955
+    },
+    "ASL": {
+     "n": 17,
+     "sumR": 1.5824955829299183,
+     "exp": 0.09308797546646579
+    },
+    "PDL": {
+     "n": 5,
+     "sumR": -1.7276601437162447,
+     "exp": -0.34553202874324895
+    }
+   }
+  },
+  "engine_B_rtc_no_plan_in_window": 0,
+  "lockups": {
+   "bars_in_window": 94002,
+   "bars_held_by_no_plan_rtc": 0,
+   "share_pct": 0.0,
+   "episodes": 0,
+   "longest": []
+  }
+ },
+ "final": {
+  "B0": {
+   "devval_stage": "REJECT",
+   "final": "REJECT",
+   "oos_checks": {
+    ">= 100 trades": true,
+    "net exp >= 0": false,
+    "net PF >= 1.0": false,
+    "dR vs B0 >= 0": true,
+    "neither side < -0.10": true,
+    "net exp at spread 0.75 >= 0": false
+   },
+   "devval_reject_reasons": [
+    "CONTROL clause: gross expectancy <= 0 over DEV+VAL -> the base logic has no gross edge"
+   ],
+   "t1_live_touch_allowed": null
+  },
+  "T1": {
+   "devval_stage": "REJECT",
+   "final": "REJECT",
+   "oos_checks": {
+    ">= 100 trades": true,
+    "net exp >= 0": false,
+    "net PF >= 1.0": false,
+    "dR vs B0 >= 0": false,
+    "neither side < -0.10": true,
+    "net exp at spread 0.75 >= 0": false
+   },
+   "devval_reject_reasons": [
+    "dR vs B0 < 0 in DEV+VAL",
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "t1_live_touch_allowed": false
+  },
+  "T2": {
+   "devval_stage": "REJECT",
+   "final": "REJECT",
+   "oos_checks": {
+    ">= 100 trades": true,
+    "net exp >= 0": false,
+    "net PF >= 1.0": false,
+    "dR vs B0 >= 0": true,
+    "neither side < -0.10": true,
+    "net exp at spread 0.75 >= 0": false
+   },
+   "devval_reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "t1_live_touch_allowed": null
+  },
+  "T3": {
+   "devval_stage": "REJECT",
+   "final": "REJECT",
+   "oos_checks": {
+    ">= 100 trades": true,
+    "net exp >= 0": false,
+    "net PF >= 1.0": false,
+    "dR vs B0 >= 0": true,
+    "neither side < -0.10": true,
+    "net exp at spread 0.75 >= 0": false
+   },
+   "devval_reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "t1_live_touch_allowed": null
+  },
+  "T4": {
+   "devval_stage": "REJECT",
+   "final": "REJECT",
+   "oos_checks": {
+    ">= 100 trades": true,
+    "net exp >= 0": false,
+    "net PF >= 1.0": false,
+    "dR vs B0 >= 0": true,
+    "neither side < -0.10": true,
+    "net exp at spread 0.75 >= 0": false
+   },
+   "devval_reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "t1_live_touch_allowed": null
+  },
+  "T5": {
+   "devval_stage": "REJECT",
+   "final": "REJECT",
+   "oos_checks": {
+    ">= 100 trades": true,
+    "net exp >= 0": false,
+    "net PF >= 1.0": false,
+    "dR vs B0 >= 0": false,
+    "neither side < -0.10": true,
+    "net exp at spread 0.75 >= 0": false
+   },
+   "devval_reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "t1_live_touch_allowed": null
+  }
+ }
+}

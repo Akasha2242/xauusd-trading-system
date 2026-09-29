@@ -1,0 +1,99 @@
+{
+ "B0": {
+  "devval_stage": "REJECT",
+  "final": "REJECT",
+  "oos_checks": {
+   ">= 100 trades": true,
+   "net exp >= 0": false,
+   "net PF >= 1.0": false,
+   "dR vs B0 >= 0": true,
+   "neither side < -0.10": true,
+   "net exp at spread 0.75 >= 0": false
+  },
+  "devval_reject_reasons": [
+   "CONTROL clause: gross expectancy <= 0 over DEV+VAL -> the base logic has no gross edge"
+  ],
+  "t1_live_touch_allowed": null
+ },
+ "T1": {
+  "devval_stage": "REJECT",
+  "final": "REJECT",
+  "oos_checks": {
+   ">= 100 trades": true,
+   "net exp >= 0": false,
+   "net PF >= 1.0": false,
+   "dR vs B0 >= 0": false,
+   "neither side < -0.10": true,
+   "net exp at spread 0.75 >= 0": false
+  },
+  "devval_reject_reasons": [
+   "dR vs B0 < 0 in DEV+VAL",
+   "gross expectancy <= 0 in DEV+VAL"
+  ],
+  "t1_live_touch_allowed": false
+ },
+ "T2": {
+  "devval_stage": "REJECT",
+  "final": "REJECT",
+  "oos_checks": {
+   ">= 100 trades": true,
+   "net exp >= 0": false,
+   "net PF >= 1.0": false,
+   "dR vs B0 >= 0": true,
+   "neither side < -0.10": true,
+   "net exp at spread 0.75 >= 0": false
+  },
+  "devval_reject_reasons": [
+   "gross expectancy <= 0 in DEV+VAL"
+  ],
+  "t1_live_touch_allowed": null
+ },
+ "T3": {
+  "devval_stage": "REJECT",
+  "final": "REJECT",
+  "oos_checks": {
+   ">= 100 trades": true,
+   "net exp >= 0": false,
+   "net PF >= 1.0": false,
+   "dR vs B0 >= 0": true,
+   "neither side < -0.10": true,
+   "net exp at spread 0.75 >= 0": false
+  },
+  "devval_reject_reasons": [
+   "gross expectancy <= 0 in DEV+VAL"
+  ],
+  "t1_live_touch_allowed": null
+ },
+ "T4": {
+  "devval_stage": "REJECT",
+  "final": "REJECT",
+  "oos_checks": {
+   ">= 100 trades": true,
+   "net exp >= 0": false,
+   "net PF >= 1.0": false,
+   "dR vs B0 >= 0": true,
+   "neither side < -0.10": true,
+   "net exp at spread 0.75 >= 0": false
+  },
+  "devval_reject_reasons": [
+   "gross expectancy <= 0 in DEV+VAL"
+  ],
+  "t1_live_touch_allowed": null
+ },
+ "T5": {
+  "devval_stage": "REJECT",
+  "final": "REJECT",
+  "oos_checks": {
+   ">= 100 trades": true,
+   "net exp >= 0": false,
+   "net PF >= 1.0": false,
+   "dR vs B0 >= 0": false,
+   "neither side < -0.10": true,
+   "net exp at spread 0.75 >= 0": false
+  },
+  "devval_reject_reasons": [
+   "gross expectancy <= 0 in DEV+VAL"
+  ],
+  "t1_live_touch_allowed": null
+ }
+}
