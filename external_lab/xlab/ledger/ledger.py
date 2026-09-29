@@ -127,6 +127,7 @@ class Led:
     candSetBar: int | None = None
     candRec: TRec | None = None
     signals: int = 0            # gated signals seen by this ledger (after the T3 filter)
+    stop_fn: object = None      # research/45 Family A: optional hard-stop override (i, d0) -> stop
 
 
 def mk_rec(ctx: Context, tr: EngineTrace, i: int, d0: int) -> TRec:
@@ -285,7 +286,7 @@ def f_led(l: Led, ctx: Context, tr: EngineTrace, i: int, sigL: bool, sigS: bool,
             fT = tp1 if isna(tp2) else tp2
             plannedStop = d0 * (tr.setRtcClose[i] - tr.setInv[i]) + costs.spread
             if (not isna(fT)) and plannedStop > 0:
-                f_open(l, d0, tr.setInv[i], fT, mk_rec(ctx, tr, i, d0))
+                f_open(l, d0, tr.setInv[i] if l.stop_fn is None else l.stop_fn(i, d0), fT, mk_rec(ctx, tr, i, d0))
 
 
 def f_wa_all(recs, ctx: Context, n_end: int | None = None):
@@ -330,7 +331,7 @@ class LedgerRun:
 
 def run_ledgers(ctx: Context, traces: dict, start_ms: int, end_ms: int, costs: Costs | None = None,
                 opts: LedgerOpts | None = None, variants=("B0", "T1", "T2", "T3", "T4", "T5"),
-                data_end_ms: int | None = None) -> LedgerRun:
+                data_end_ms: int | None = None, stop_fn=None) -> LedgerRun:
     """Replay the six ledgers over all bars; signals are taken only when the signal bar's OPEN time
     is inside [start_ms, end_ms] (Pine: inWin = time >= iStartT and time <= iEndT).
 
@@ -344,7 +345,7 @@ def run_ledgers(ctx: Context, traces: dict, start_ms: int, end_ms: int, costs: C
     costs = costs or Costs()
     opts = opts or LedgerOpts()
     lc = ctx.lab
-    leds = {v: Led(v, VARIANT_KIND[v]) for v in variants}
+    leds = {v: Led(v, VARIANT_KIND[v], stop_fn=stop_fn) for v in variants}
     T = ctx.time
     n_end = ctx.n if data_end_ms is None else bisect.bisect_right(T, data_end_ms - BAR_MS)
     i0 = bisect.bisect_left(T, start_ms)
