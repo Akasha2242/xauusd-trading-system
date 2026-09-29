@@ -27,6 +27,13 @@ T2, T3 and T4 change only the execution layer, so they share engine eB with B0. 
 2. `f_adopt` calls `f_adoptCal(e)` after A's memory adoption, **only if `e.cal`** (eC only).
 3. `f_confMeta` pushes a consumed level into A memory only when `e.setSrc == SRC_PIV`. For A+E this is identical to PHASE2, which pushed every non-MEM level, and only PIV/MEM exist there. For T5 it keeps calendar levels out of memory, per spec §7.
 
+**Compiler-limit fix (after the first TradingView compile).**
+- TradingView rejected `Eng.new` with 260 external elements (limit 254). The 21 lab fields had been added directly to `Eng`, making 133 fields.
+- They are now grouped in a separate object `EngX`: `touch`, `cal`, the six `used*` values, the six adoption counters, and the seven D2/D3 breakout fields.
+- `Eng` has one new field `x`, giving 113 fields (PHASE2 compiled with 112). All references were renamed `e.<field>` → `e.x.<field>`.
+- The three constructors pass `x = EngX.new(...)`.
+- This was a rename-only change, verified by diff. No logic changed.
+
 Removed from PHASE2: the CONTROL shadow engine, the mode selector, the diagnostic/comment layer and the old statistics. The engine for eB is therefore exactly PHASE2's A+E engine.
 
 ## 3. Variants (research/30 §1–§7)

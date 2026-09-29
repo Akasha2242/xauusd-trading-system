@@ -329,6 +329,31 @@ type MLvl
     bool  adopted = false
     int   retireBar = na
 
+// [LAB] engine-configuration / T5 / D2-D3 state grouped in its own object so that Eng.new stays
+// under Pine's 254 external-element limit (PHASE2 Eng fields are unchanged).
+type EngX
+    bool   touch = false         // T1: TOUCH retest confirmation (false = 5M close rejection)
+    bool   cal = false           // T5: calendar / Asian-range level adoption
+    float  usedPDH = na          // last adopted value per source (na = none yet; compared na-safely)
+    float  usedPDL = na
+    float  usedPWH = na
+    float  usedPWL = na
+    float  usedASH = na
+    float  usedASL = na
+    int    adPDH = 0
+    int    adPDL = 0
+    int    adPWH = 0
+    int    adPWL = 0
+    int    adASH = 0
+    int    adASL = 0
+    // D2 / D3 breakout-bar measurements, frozen at the close of the breakout bar b
+    float  bRng = na
+    float  bBody = na
+    float  bLoc = na
+    float  bBeyond = na
+    bool   bGap = false
+    float  bCR = na
+    float  bVR = na
 type Eng
     int    state          = 0
     bool   rebuildPending = false
@@ -444,29 +469,7 @@ type Eng
     float  setClW = 0.0          // clustered width (price) of the broken level zone
     int    setMemBreak = na
     int    setMemOrig = 0
-    // [LAB] engine configuration and T5 calendar-level bookkeeping
-    bool   touch = false         // T1: TOUCH retest confirmation (false = 5M close rejection)
-    bool   cal = false           // T5: calendar / Asian-range level adoption
-    float  usedPDH = na          // last adopted value per source (na = none yet; compared na-safely)
-    float  usedPDL = na
-    float  usedPWH = na
-    float  usedPWL = na
-    float  usedASH = na
-    float  usedASL = na
-    int    adPDH = 0
-    int    adPDL = 0
-    int    adPWH = 0
-    int    adPWL = 0
-    int    adASH = 0
-    int    adASL = 0
-    // [LAB] D2 / D3 breakout-bar measurements, frozen at the close of the breakout bar b
-    float  bRng = na
-    float  bBody = na
-    float  bLoc = na
-    float  bBeyond = na
-    bool   bGap = false
-    float  bCR = na
-    float  bVR = na
+    EngX   x                     // [LAB] touch / cal flags, T5 used-values and counters, D2/D3 fields
     // [V2] memory bookkeeping
     array<MLvl> mem
     bool   evMemAdopt = false
@@ -770,42 +773,42 @@ f_adoptLevel(Eng e, int side, float price, int src) =>
 f_adoptCal(Eng e) =>
     float rv = na
     int   rs = -1
-    if not na(pdH) and pdH > close and (na(e.resLevel) or pdH < e.resLevel) and (na(e.usedPDH) or pdH != e.usedPDH)
+    if not na(pdH) and pdH > close and (na(e.resLevel) or pdH < e.resLevel) and (na(e.x.usedPDH) or pdH != e.x.usedPDH)
         rv := pdH
         rs := SRC_PDH
-    if not na(pwH) and pwH > close and (na(e.resLevel) or pwH < e.resLevel) and (na(e.usedPWH) or pwH != e.usedPWH) and (na(rv) or pwH < rv)
+    if not na(pwH) and pwH > close and (na(e.resLevel) or pwH < e.resLevel) and (na(e.x.usedPWH) or pwH != e.x.usedPWH) and (na(rv) or pwH < rv)
         rv := pwH
         rs := SRC_PWH
-    if not na(asHv) and asHv > close and (na(e.resLevel) or asHv < e.resLevel) and (na(e.usedASH) or asHv != e.usedASH) and (na(rv) or asHv < rv)
+    if not na(asHv) and asHv > close and (na(e.resLevel) or asHv < e.resLevel) and (na(e.x.usedASH) or asHv != e.x.usedASH) and (na(rv) or asHv < rv)
         rv := asHv
         rs := SRC_ASH
     if rs >= 0
         // "each value used once": every source currently holding this exact value is marked used
-        e.usedPDH := not na(pdH) and pdH == rv ? rv : e.usedPDH
-        e.usedPWH := not na(pwH) and pwH == rv ? rv : e.usedPWH
-        e.usedASH := not na(asHv) and asHv == rv ? rv : e.usedASH
-        e.adPDH += rs == SRC_PDH ? 1 : 0
-        e.adPWH += rs == SRC_PWH ? 1 : 0
-        e.adASH += rs == SRC_ASH ? 1 : 0
+        e.x.usedPDH := not na(pdH) and pdH == rv ? rv : e.x.usedPDH
+        e.x.usedPWH := not na(pwH) and pwH == rv ? rv : e.x.usedPWH
+        e.x.usedASH := not na(asHv) and asHv == rv ? rv : e.x.usedASH
+        e.x.adPDH += rs == SRC_PDH ? 1 : 0
+        e.x.adPWH += rs == SRC_PWH ? 1 : 0
+        e.x.adASH += rs == SRC_ASH ? 1 : 0
         f_adoptLevel(e, 1, rv, rs)
     float sv = na
     int   ss = -1
-    if not na(pdL) and pdL < close and (na(e.supLevel) or pdL > e.supLevel) and (na(e.usedPDL) or pdL != e.usedPDL)
+    if not na(pdL) and pdL < close and (na(e.supLevel) or pdL > e.supLevel) and (na(e.x.usedPDL) or pdL != e.x.usedPDL)
         sv := pdL
         ss := SRC_PDL
-    if not na(pwL) and pwL < close and (na(e.supLevel) or pwL > e.supLevel) and (na(e.usedPWL) or pwL != e.usedPWL) and (na(sv) or pwL > sv)
+    if not na(pwL) and pwL < close and (na(e.supLevel) or pwL > e.supLevel) and (na(e.x.usedPWL) or pwL != e.x.usedPWL) and (na(sv) or pwL > sv)
         sv := pwL
         ss := SRC_PWL
-    if not na(asLv) and asLv < close and (na(e.supLevel) or asLv > e.supLevel) and (na(e.usedASL) or asLv != e.usedASL) and (na(sv) or asLv > sv)
+    if not na(asLv) and asLv < close and (na(e.supLevel) or asLv > e.supLevel) and (na(e.x.usedASL) or asLv != e.x.usedASL) and (na(sv) or asLv > sv)
         sv := asLv
         ss := SRC_ASL
     if ss >= 0
-        e.usedPDL := not na(pdL) and pdL == sv ? sv : e.usedPDL
-        e.usedPWL := not na(pwL) and pwL == sv ? sv : e.usedPWL
-        e.usedASL := not na(asLv) and asLv == sv ? sv : e.usedASL
-        e.adPDL += ss == SRC_PDL ? 1 : 0
-        e.adPWL += ss == SRC_PWL ? 1 : 0
-        e.adASL += ss == SRC_ASL ? 1 : 0
+        e.x.usedPDL := not na(pdL) and pdL == sv ? sv : e.x.usedPDL
+        e.x.usedPWL := not na(pwL) and pwL == sv ? sv : e.x.usedPWL
+        e.x.usedASL := not na(asLv) and asLv == sv ? sv : e.x.usedASL
+        e.x.adPDL += ss == SRC_PDL ? 1 : 0
+        e.x.adPWL += ss == SRC_PWL ? 1 : 0
+        e.x.adASL += ss == SRC_ASL ? 1 : 0
         f_adoptLevel(e, -1, sv, ss)
     e
 
@@ -841,7 +844,7 @@ f_adopt(Eng e, int mode) =>
             e.supMemBreak := ms.breakBar      // [PHASE2] diagnostic
             e.supMemOrig := ms.origRole
             e.evMemAdopt := true
-    if e.cal
+    if e.x.cal
         f_adoptCal(e)   // [LAB] T5: calendar / Asian-range levels after A's memory adoption
     e
 
@@ -1068,7 +1071,7 @@ f_engine(Eng e, int mode) =>
                         e.evUnknown := true
                         e.lastUnknown := side + ": ZONE TOUCH + TP1 SAME BAR"
                     resetWhy := o == 1 ? "ZONE HIT THEN TP1 REACHED BEFORE 5M REJECTION — NOT CHASED" : o == -1 ? "TP1 REACHED WITHOUT RETEST — NOT CHASED" : "ZONE + TP1 SAME BAR — INTRABAR ORDER UNKNOWN — NOT CHASED"
-                else if e.touch or rejClose   // [LAB] per-engine retest mode (B/C: close rejection, T: touch)
+                else if e.x.touch or rejClose   // [LAB] per-engine retest mode (B/C: close rejection, T: touch)
                     rtcNow := true
             // ── Stage C: zone already hit, waiting for a completed rejection candle ──
             else if e.setHit and not e.setRtc and not resetNow
@@ -1343,22 +1346,22 @@ f_boDiag(Eng e) =>
     if e.evBuyConf or e.evSellConf
         int   d  = e.setDir
         float rg = high - low
-        e.bRng    := atr1 > 0 ? rg / atr1 : na
-        e.bBody   := rg > 0 ? math.abs(close - open) / rg : na
-        e.bLoc    := rg > 0 ? (d == 1 ? (close - low) / rg : (high - close) / rg) : na
-        e.bBeyond := atr1 > 0 ? d * (close - e.setTrig) / atr1 : na
-        e.bGap    := d == 1 ? low > hi2 : high < lo2
-        e.bCR     := atr1 > 0 ? cr12 / atr1 : na
-        e.bVR     := atrAvg1 > 0 ? atr1 / atrAvg1 : na
+        e.x.bRng    := atr1 > 0 ? rg / atr1 : na
+        e.x.bBody   := rg > 0 ? math.abs(close - open) / rg : na
+        e.x.bLoc    := rg > 0 ? (d == 1 ? (close - low) / rg : (high - close) / rg) : na
+        e.x.bBeyond := atr1 > 0 ? d * (close - e.setTrig) / atr1 : na
+        e.x.bGap    := d == 1 ? low > hi2 : high < lo2
+        e.x.bCR     := atr1 > 0 ? cr12 / atr1 : na
+        e.x.bVR     := atrAvg1 > 0 ? atr1 / atrAvg1 : na
     e
 
 // ────────────────────
 // ENGINE EXECUTION — shared pivot step, then three A+E engines
 //   eB = A+E close rejection (B0, T2, T3, T4) · eT = A+E touch (T1) · eC = A+E close rejection + calendar (T5)
 // ────────────────────
-var Eng eB = Eng.new(mem = array.new<MLvl>())
-var Eng eT = Eng.new(mem = array.new<MLvl>(), touch = true)
-var Eng eC = Eng.new(mem = array.new<MLvl>(), cal = true)
+var Eng eB = Eng.new(mem = array.new<MLvl>(), x = EngX.new())
+var Eng eT = Eng.new(mem = array.new<MLvl>(), x = EngX.new(touch = true))
+var Eng eC = Eng.new(mem = array.new<MLvl>(), x = EngX.new(cal = true))
 f_resetEv(eB)
 f_resetEv(eT)
 f_resetEv(eC)
@@ -1446,7 +1449,7 @@ f_s5() =>
 // Record built on the signal bar from the engine's frozen setup (D1 session, D2/D3 breakout fields, D5 regime)
 f_mkRec(Eng e, int d0) =>
     TRec.new(key = bar_index * 2 + (d0 == 1 ? 1 : 0), sigTime = time, dir = d0, src = e.setSrc, sess = f_sessB(nyMin),
-         rng = e.bRng, body = e.bBody, loc = e.bLoc, beyond = e.bBeyond, gap = e.bGap, cr = e.bCR, vrB = e.bVR,
+         rng = e.x.bRng, body = e.x.bBody, loc = e.x.bLoc, beyond = e.x.bBeyond, gap = e.x.bGap, cr = e.x.bCR, vrB = e.x.bVR,
          vrS = atrAvg1 > 0 ? atr1 / atrAvg1 : na, h1 = f_align(d0, h1Code), m15 = f_align(d0, m15Code), s5 = f_align(d0, f_s5()),
          stop = e.setInv, target = na(e.setTp2) ? e.setTp1 : e.setTp2)
 
@@ -1975,7 +1978,7 @@ if barstate.islast and iShowStats
         table.merge_cells(tMain, 1, r, 11, r)
         r += 1
         f_cell(tMain, 0, r, V5, color.white, TB_BG)
-        table.cell(tMain, 1, r, "adoptions (all loaded bars) PDH " + str.tostring(eC.adPDH) + " · PDL " + str.tostring(eC.adPDL) + " · PWH " + str.tostring(eC.adPWH) + " · PWL " + str.tostring(eC.adPWL) + " · ASIA H " + str.tostring(eC.adASH) + " · ASIA L " + str.tostring(eC.adASL) + "  (trades by origin: DIAGNOSTICS page, select T5)", text_color = TB_TXT, text_size = size.tiny, text_halign = text.align_left)
+        table.cell(tMain, 1, r, "adoptions (all loaded bars) PDH " + str.tostring(eC.x.adPDH) + " · PDL " + str.tostring(eC.x.adPDL) + " · PWH " + str.tostring(eC.x.adPWH) + " · PWL " + str.tostring(eC.x.adPWL) + " · ASIA H " + str.tostring(eC.x.adASH) + " · ASIA L " + str.tostring(eC.x.adASL) + "  (trades by origin: DIAGNOSTICS page, select T5)", text_color = TB_TXT, text_size = size.tiny, text_halign = text.align_left)
         table.merge_cells(tMain, 1, r, 11, r)
         r += 1
         f_hdrRow(tMain, r, 12, "Rules (research/30): z ≥ " + str.tostring(Z_PASS, "0.0") + " on DEV+VAL plus research/23 §6 and OOS. T1 stays live default only if ΔR ≥ 0 in DEV and VAL and z > −1. The Aug 31–Sep 29 month is NOT evidence. No combos.")
