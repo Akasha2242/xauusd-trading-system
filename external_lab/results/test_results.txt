@@ -1,1 +1,1 @@
-75 passed in 21.78s
+75 passed in 17.80s
