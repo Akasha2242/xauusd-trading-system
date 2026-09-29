@@ -1,0 +1,73 @@
+{
+ "checks": {
+  "PARITY 109 / -4.680 / +0.237": true,
+  "DEV trace identical to committed DEV_B0.csv": true,
+  "DEV independent outcome == ledger outcome": true,
+  "VAL trace identical to committed VAL_B0.csv": true,
+  "VAL independent outcome == ledger outcome": true,
+  "OOS trace identical to committed OOS_B0.csv": true,
+  "OOS independent outcome == ledger outcome": true
+ },
+ "metrics": {
+  "PARITY": {
+   "n": 109,
+   "net": -4.68,
+   "gross": 0.237
+  },
+  "DEV": {
+   "n": 2804,
+   "net_total": -549.744173403649,
+   "gross_total": -208.26066300580754,
+   "net_exp": -0.19605712318247112,
+   "gross_exp": -0.07427270435299842,
+   "net_pf": 0.5972119385624128
+  },
+  "VAL": {
+   "n": 1256,
+   "net_total": -86.12723578534502,
+   "gross_total": 40.57264702803021,
+   "net_exp": -0.0685726399564849,
+   "gross_exp": 0.03230306292040622,
+   "net_pf": 0.8325547376743583
+  },
+  "OOS": {
+   "n": 1500,
+   "net_total": -103.85094854991142,
+   "gross_total": -26.159097312452236,
+   "net_exp": -0.06923396569994095,
+   "gross_exp": -0.01743939820830149,
+   "net_pf": 0.80843062370557
+  }
+ },
+ "baseline_ok": true,
+ "spread_by_year": {
+  "2020": {
+   "median": 0.5370000000000346,
+   "p90": 2.08400000000006
+  },
+  "2021": {
+   "median": 0.3079999999999927,
+   "p90": 0.47900000000004184
+  },
+  "2022": {
+   "median": 0.2599999999999909,
+   "p90": 0.32599999999979445
+  },
+  "2023": {
+   "median": 0.2699999999999818,
+   "p90": 0.34999999999990905
+  },
+  "2024": {
+   "median": 0.38000000000010914,
+   "p90": 0.4600000000000364
+  },
+  "2025": {
+   "median": 0.6299999999996544,
+   "p90": 0.900000000000091
+  },
+  "2026": {
+   "median": 0.6900000000005093,
+   "p90": 1.0700000000006185
+  }
+ }
+}
