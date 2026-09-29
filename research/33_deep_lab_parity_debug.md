@@ -121,3 +121,28 @@ The audit continues from that row.
   - The shared pivot arrays are written only in the shared step.
   - Ledgers never write engine state, and T1–T5 ledgers cannot block B0: each ledger has its own slot.
 - **Lifecycle:** PHASE2's experiment engine and DEEP LAB's eB run the same `f_engine` → `f_plan` sequence on every confirmed bar, whatever the trade state.
+
+---
+
+## 9. Resolution — parity PASSES
+
+The 103 / −5.87 R PHASE2 result in §6 is an **invalid parity comparison**: that run's Backtest start had been set to **2026-08-31 23:30** by accident, instead of 00:00.
+
+With PHASE2 A+E corrected to **2026-08-31 00:00 → 2026-09-29 23:59 UTC**, spread 0.50, slippage 0.00 (user's TradingView runs, same chart):
+
+| Run | Trades (valid R) | Net R |
+|---|---|---|
+| PHASE2 A+E | **109** | **−4.68** |
+| DEEP LAB B0 | **109** | **−4.68** |
+
+**B0 parity PASSES.** No implementation difference existed; the static audit (§2, §8) was correct.
+
+Reference history, all kept for the record:
+
+| Value | Status |
+|---|---|
+| 106 / −3.02 R | Older all-loaded-history run (window 1970 → 2099). Not comparable. |
+| 103 / −5.87 R | **Invalid** — accidental 23:30 start time |
+| **109 / −4.68 R** | **Current parity reference** (DEEP LAB default) |
+
+No trading, engine or experiment logic was changed at any point of this debug.
