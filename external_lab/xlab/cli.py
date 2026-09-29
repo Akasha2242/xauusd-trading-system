@@ -111,11 +111,16 @@ def _tracked_and_clean(path):
 
 def cmd_research(cfg, args):
     from . import research
-    if args.stage == "oos":
-        dec = results_dir() / "decision_devval.json"
-        if not dec.exists() or not _tracked_and_clean(dec):
-            sys.exit("REFUSED: OOS may run only after the DEV+VAL decision (results/decision_devval.json) is written "
-                     "and committed (research/23 §6).")
+    rd = results_dir() / "research"
+    need = {"val": [rd / "DEV_metrics.csv", rd / "DEV_summary.json"],
+            "devval": [rd / "DEV_metrics.csv", rd / "DEV_summary.json", rd / "VAL_metrics.csv", rd / "VAL_summary.json"],
+            "oos": [results_dir() / "decision_devval.json"]}.get(args.stage, [])
+    for f in need:
+        if not f.exists() or not _tracked_and_clean(f):
+            sys.exit(f"REFUSED: stage {args.stage!r} needs {f.name} written AND committed first "
+                     "(run order DEV -> VAL -> DEV+VAL decision -> OOS once; research/23 §6).")
+    if args.stage == "oos" and (rd / "oos_summary.json").exists():
+        sys.exit("REFUSED: OOS has already been run once (research/23 §6: no re-run).")
     research.run(cfg, args.stage, component=args.component, log=_log)
 
 
@@ -145,7 +150,7 @@ def main(argv=None):
     s = sub.add_parser("segments")
     s.add_argument("--force", action="store_true")
     r = sub.add_parser("research")
-    r.add_argument("--stage", choices=["devval", "oos"], required=True)
+    r.add_argument("--stage", choices=["dev", "val", "devval", "oos"], required=True)
     r.add_argument("--component", default=None, help="optional; must equal the parity-frozen component")
     t = sub.add_parser("trace-diff")
     t.add_argument("a")

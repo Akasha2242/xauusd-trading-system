@@ -242,19 +242,36 @@ def run(cfg, stage, component=None, log=print):
     ctx, traces = pipeline.engine_pass(bars, sem, progress=lambda i, n: log(f"engine {i}/{n}"))
     meta = {"component": comp, "pine_semantics": sem.__dict__, "engine_start_utc": fmt_utc(bars.time[0]),
             "data_last_bar_utc": fmt_utc(bars.time[-1]), "segments": seg, "costs": costs.__dict__}
+    if stage in ("dev", "val"):
+        k = stage.upper()
+        r = pipeline.window_run(ctx, traces, *W[k], costs)
+        _t, rep = segment_outputs(k, r, costs, out, ctx, traces, W[k])
+        mk = {v: stats.metrics(r.ledgers[v].recs, costs) for v in VARIANTS}
+        pk = {v: stats.paired(r.ledgers[v].recs, r.ledgers["B0"].recs, mk["B0"].sd) for v in VARIANTS[1:]}
+        _write_rows(out / f"{k}_metrics.csv", _rows_for(k, mk, pk))
+        (out / f"{k}_summary.json").write_text(pipeline.dumps(
+            {"meta": meta, "metrics": {v: mk[v].dict() for v in VARIANTS}, "paired": {v: pk[v].dict() for v in pk},
+             "reports": rep, "absolute_checks_this_segment_alone": {v: rules.absolute_checks(mk[v]) for v in VARIANTS}}))
+        log(f"{k} written: results/research/{k}_* — commit before the next stage")
+        return mk
     if stage == "devval":
         runs = {k: pipeline.window_run(ctx, traces, *W[k], costs) for k in ("DEV", "VAL")}
         reps = {}
         for k in runs:
-            _t, reps[k] = segment_outputs(k, runs[k], costs, out, ctx, traces, W[k])
+            committed = (out / f"{k}_metrics.csv").read_text()
+            mk = {v: stats.metrics(runs[k].ledgers[v].recs, costs) for v in VARIANTS}
+            pk = {v: stats.paired(runs[k].ledgers[v].recs, runs[k].ledgers["B0"].recs, mk["B0"].sd) for v in VARIANTS[1:]}
+            _write_rows(out / f"{k}_metrics.csv", _rows_for(k, mk, pk))
+            if (out / f"{k}_metrics.csv").read_text() != committed:
+                raise SystemExit(f"REFUSED: re-derived {k} results differ from the committed {k}_metrics.csv")
+            reps[k] = json.loads((out / f"{k}_summary.json").read_text())["reports"]
         dv = {v: runs["DEV"].ledgers[v].recs + runs["VAL"].ledgers[v].recs for v in VARIANTS}
         m = {k: {v: stats.metrics(runs[k].ledgers[v].recs, costs) for v in VARIANTS} for k in runs}
         m["DEVVAL"] = {v: stats.metrics(dv[v], costs) for v in VARIANTS}
         sdb = {k: m[k]["B0"].sd for k in m}
         p = {k: {v: stats.paired(runs[k].ledgers[v].recs, runs[k].ledgers["B0"].recs, sdb[k]) for v in VARIANTS[1:]} for k in runs}
         p["DEVVAL"] = {v: stats.paired(dv[v], dv["B0"], sdb["DEVVAL"]) for v in VARIANTS[1:]}
-        for k in ("DEV", "VAL", "DEVVAL"):
-            _write_rows(out / f"{k}_metrics.csv", _rows_for(k, m[k], p[k]))
+        _write_rows(out / "DEVVAL_metrics.csv", _rows_for("DEVVAL", m["DEVVAL"], p["DEVVAL"]))
         _write_rows(out / "DEVVAL_cost_stress.csv", cost_rows("DEVVAL", dv))
         _write_rows(out / "DEVVAL_s12_gate_B0.csv", gate12(runs["DEV"].ledgers["B0"].recs, runs["VAL"].ledgers["B0"].recs))
         dec = {"B0": rules.evaluate_b0(m["DEV"]["B0"], m["VAL"]["B0"], m["DEVVAL"]["B0"], dv["B0"])}
