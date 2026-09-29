@@ -39,6 +39,10 @@ class Snap:
     clustered: bool
     members: int
     setAge: int
+    # research/50 (v4) signal-time features: copies of engine state, read-only (engine behaviour unchanged)
+    confBar: int | None = None
+    tests: int = 0
+    holds: int = 0
 
 
 @dataclass
@@ -126,7 +130,7 @@ def run_engines(ctx: Context, names=("B", "T", "C"), progress=None, modes=None, 
                                    cr=e.bCR, vrB=e.bVR, s5=s5, stop=e.setInv, tp1=e.setTp1, tp2=e.setTp2,
                                    level=e.setLevel, trig=e.setTrig, zTop=e.setZoneTop, zBot=e.setZoneBot,
                                    rtcClose=e.setRtcClose, clustered=e.setClust, members=e.setMembers,
-                                   setAge=e.setAge)
+                                   setAge=e.setAge, confBar=e.setConfBar, tests=e.setTests, holds=e.setHolds)
         if progress and i % 50000 == 0:
             progress(i, n)
     for e in engines:
