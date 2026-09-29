@@ -4,8 +4,10 @@
   xlab integrity      data integrity report (duplicates, gaps, OHLC, M1 vs M5, spreads)
   xlab parity         automated parity gate on the reference month (feeds x pivot tie rules x data end)
   xlab segments       compute and freeze DEV / VAL / OOS boundaries (research/23 §3)
-  xlab research --stage devval   DEV and VAL runs + written DEV+VAL decision
-  xlab research --stage oos      OOS run (refused unless the DEV+VAL decision file is committed)
+  xlab research --stage dev      DEV run (segment 1)
+  xlab research --stage val      VAL run (refused until the DEV outputs are committed)
+  xlab research --stage devval   re-derive DEV + VAL (must equal the committed files), pool, written decision
+  xlab research --stage oos      OOS run ONCE (refused unless decision_devval.json is committed; no re-run)
   xlab trace-diff A.csv B.csv    automated trade-trace diff
 """
 from __future__ import annotations
@@ -145,8 +147,6 @@ def main(argv=None):
     sub.add_parser("integrity")
     pp = sub.add_parser("parity")
     pp.add_argument("--components", nargs="*")
-    pp.add_argument("--engine-start", help="engine warm-up start (UTC); default = dataset start")
-    pp.add_argument("--trace", action="store_true")
     s = sub.add_parser("segments")
     s.add_argument("--force", action="store_true")
     r = sub.add_parser("research")

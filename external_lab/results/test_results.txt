@@ -1,0 +1,1 @@
+pytest (external_lab, 2026-09-29, session 2): 73 passed in 17.58s

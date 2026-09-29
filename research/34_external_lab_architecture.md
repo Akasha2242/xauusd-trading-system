@@ -1,5 +1,12 @@
 # 34 — External Lab Architecture (Python port of v2.3 DEEP LAB)
 
+> **Update, session 2 (2026-09-29): the pipeline is complete.** The session-1 status below is kept as written.
+> - OANDA data was downloaded and validated (research/35). The session-1 downloader truncated M1 pagination; this was fixed and re-downloaded.
+> - The parity gate selected OANDA **MID**, which reproduces TradingView B0 exactly (research/36).
+> - Segments were locked; DEV, VAL, the decision and OOS were run in that order (research/37–39).
+> - Final result: **B0 and T1–T5 all REJECT** (research/40). Next live indicator: v2.3 LIVE (research/41).
+> - The §4 pre-registered choices were applied unchanged. The runner stages are now `dev` → `val` → `devval` → `oos`, each refusing to run before the previous stage's outputs are committed. The research component comes from the frozen parity reference, not from a CLI argument.
+
 **Status (session 1, 2026-09-29):**
 - The lab is **built and unit-tested offline**: 53 tests pass, plus 1 parity regression test that is skipped until data exists.
 - **No market data has been downloaded yet.** The environment's network policy denied `api-fxpractice.oanda.com` (proxy 403 on CONNECT).
