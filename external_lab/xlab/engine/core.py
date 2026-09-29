@@ -229,7 +229,7 @@ class Engine:
            "evUnknown", "evBuyLock", "evSellLock", "evInvPreRtc", "evInvPostRtc", "evBuyRtcPlan",
            "evSellRtcPlan", "evBuyRtcNoPlan", "evSellRtcNoPlan", "evMemAdopt", "evMemRetire", "evClustChanged")
 
-    def __init__(self, name, ctx, pivots: PivotStore, touch=False, cal=False, mode=M_AE):
+    def __init__(self, name, ctx, pivots: PivotStore, touch=False, cal=False, mode=M_AE, h1=None):
         self.name = name
         self.ctx = ctx
         self.pv = pivots
@@ -328,6 +328,8 @@ class Engine:
         self.mem: list[MLvl] = []
         # ---- EngX ----
         self.touch = touch
+        self.h1 = h1              # research/43 H1: None (frozen B0) | 'reset' | 'expiry'
+        self.setNoPlan = False
         self.cal = cal
         self.usedPDH = NA
         self.usedPDL = NA
@@ -688,7 +690,7 @@ class Engine:
             rtcNow = False
             movedNow = False
 
-            if (not invNow) and age >= p.expiry and (p.compat or not self.setRtc):
+            if (not invNow) and age >= p.expiry and (p.compat or not self.setRtc or (self.h1 == 'expiry' and self.setNoPlan)):
                 resetNow = True
                 resetWhy = "SETUP EXPIRED"
             elif (not invNow) and p.compat:
@@ -832,6 +834,7 @@ class Engine:
 
         # RESET
         if doReset:
+            self.setNoPlan = False
             self.setDir = 0
             self.setLevel = NA
             self.setTrig = NA
@@ -995,6 +998,20 @@ class Engine:
         self.evSellRtcPlan = self.evSellRtc and self.tradePlanValid
         self.evBuyRtcNoPlan = self.evBuyRtc and not self.tradePlanValid
         self.evSellRtcNoPlan = self.evSellRtc and not self.tradePlanValid
+        if self.h1 and (self.evBuyRtcNoPlan or self.evSellRtcNoPlan):
+            if self.h1 == 'expiry':
+                self.setNoPlan = True
+            elif self.h1 == 'reset':
+                # research/43 H1a: release the setup at this bar's close (same reset as any other reset)
+                self.state = ST_WAIT
+                self.lastEvent = "RETEST CONFIRMED WITHOUT VALID PLAN — SETUP RELEASED (H1a)"
+                for k, v in (("setDir", 0), ("setLevel", NA), ("setTrig", NA), ("setConfBar", None), ("setConfTime", None),
+                             ("setConfClose", NA), ("setZoneTop", NA), ("setZoneBot", NA), ("setInv", NA), ("setTp1", NA),
+                             ("setTp2", NA), ("setTp1Proj", False), ("setTp2Proj", False), ("setReclaim", NA),
+                             ("setMoveDist", NA), ("setMoved", False), ("setReady", False), ("setHit", False),
+                             ("setRtc", False), ("setRtcClose", NA), ("setRtcBar", None), ("rebuildPending", True),
+                             ("setNoPlan", False)):
+                    setattr(self, k, v)
 
     # ---------------------------------------------------------------- f_boDiag  (D2 / D3)
     def bo_diag(self, i):

@@ -21,11 +21,11 @@ def bars_from_cache(cfg, component, start_ms=None, end_ms=None, with_m1=True):
 
 
 def engine_pass(bars: Bars, sem: PineSemantics | None = None, with_htf=True, progress=None, names=("B", "T", "C"),
-                modes=None):
+                modes=None, h1=None):
     """Context + engines. Engines only READ the shared pivot store, so running a subset of them
     (e.g. names=("B",) for B0 parity) gives eB exactly the same trace as the full three-engine run."""
     ctx = build_context(bars, EngineParams(), LabConst(), sem or PineSemantics(), with_htf=with_htf)
-    traces = run_engines(ctx, names=names, progress=progress, modes=modes)
+    traces = run_engines(ctx, names=names, progress=progress, modes=modes, h1=h1)
     return ctx, traces
 
 

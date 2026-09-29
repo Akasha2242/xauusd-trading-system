@@ -71,14 +71,15 @@ def _s5(pv: PivotStore, close):
     return S_RANGE
 
 
-def run_engines(ctx: Context, names=("B", "T", "C"), progress=None, modes=None):
+def run_engines(ctx: Context, names=("B", "T", "C"), progress=None, modes=None, h1=None):
     """modes: optional {engine name: PHASE2 mode code} for secondary diagnostics (CONTROL / A / E runs of
     the close-rejection engine). The DEEP LAB engines eB / eT / eC always run M_AE."""
     pv = PivotStore(ctx.params.pivot_memory)
     cfg = {"B": dict(touch=False, cal=False), "T": dict(touch=True, cal=False), "C": dict(touch=False, cal=True)}
     modes = modes or {}
-    engines = [Engine(nm, ctx, pv, **cfg.get(nm, cfg["B"]), **({"mode": modes[nm]} if nm in modes else {}))
-               for nm in names]
+    h1 = h1 or {}
+    engines = [Engine(nm, ctx, pv, **cfg.get(nm, cfg["B"]), **({"mode": modes[nm]} if nm in modes else {}),
+                      **({"h1": h1[nm]} if nm in h1 else {})) for nm in names]
     traces = {nm: EngineTrace(nm, ctx.n) for nm in names}
     evc = {nm: {"conf": 0, "rtc": 0, "rtcPlan": 0, "rtcNoPlan": 0, "inv": 0, "memAdopt": 0, "clust": 0} for nm in names}
     n = ctx.n

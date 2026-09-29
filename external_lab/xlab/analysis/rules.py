@@ -66,12 +66,13 @@ class Decision:
 
 
 def evaluate_candidate(variant, m_dev: Metrics, m_val: Metrics, m_dv: Metrics, b_dev: Metrics, b_val: Metrics,
-                       b_dv: Metrics, p_dev: Paired, p_val: Paired, p_dv: Paired, v_dv_recs, b_dv_recs) -> Decision:
+                       b_dv: Metrics, p_dev: Paired, p_val: Paired, p_dv: Paired, v_dv_recs, b_dv_recs,
+                       z_pass: float = Z_PASS) -> Decision:
     R = {}
     R["1 trade count >= 300 (cand & B0, DEV+VAL)"] = m_dv.n >= MIN_DEVVAL_N and b_dv.n >= MIN_DEVVAL_N
     R["2 net exp >= +0.05 DEV+VAL, >= 0 DEV and VAL"] = ge(m_dv.net_exp, 0.05) and ge(m_dev.net_exp, 0) and ge(m_val.net_exp, 0)
     R["3 net PF >= 1.10 DEV+VAL"] = ge(m_dv.net_pf, 1.10)
-    R["4 dR > 0 in DEV and VAL, z >= 2.6 DEV+VAL"] = p_dev.dR > 0 and p_val.dR > 0 and ge(p_dv.z, Z_PASS)
+    R[f"4 dR > 0 in DEV and VAL, z >= {z_pass} DEV+VAL"] = p_dev.dR > 0 and p_val.dR > 0 and ge(p_dv.z, z_pass)
     R["5 gross exp >= 2 x avg cost"] = _ok(m_dv.gross_exp) and _ok(m_dv.avg_cost) and m_dv.gross_exp >= 2 * m_dv.avg_cost
     R["6 cost stress (0.75 >= 0; 1.00+0.10 >= -0.02; breakeven spread >= 0.80)"] = (
         ge(m_dv.net_075, 0) and ge(m_dv.net_100_010, -0.02) and ge(m_dv.breakeven_spread, 0.80))

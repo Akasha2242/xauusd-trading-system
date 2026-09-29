@@ -126,6 +126,20 @@ def cmd_research(cfg, args):
     research.run(cfg, args.stage, component=args.component, log=_log)
 
 
+def cmd_nextgen(cfg, args):
+    """research/43 stages: dev -> val -> decision -> oos (each refuses until the previous output is committed)."""
+    from . import nextgen
+    d = results_dir() / "nextgen"
+    need = {"val": [d / "DEV.json"], "decision": [d / "DEV.json", d / "VAL.json"], "oos": [d / "decision.json"]}.get(args.stage, [])
+    for f in need:
+        if not f.exists() or not _tracked_and_clean(f):
+            sys.exit(f"REFUSED: {f.name} must be written and committed first")
+    if args.stage == "oos" and (d / "OOS.json").exists():
+        sys.exit("REFUSED: nextgen OOS already run once")
+    r = nextgen.run(cfg, args.stage, log=_log)
+    print(json.dumps(r if isinstance(r, dict) else {}, default=str, indent=1)[:4000])
+
+
 def cmd_trace_diff(cfg, args):
     from .trace import trace
     rep = trace.diff(trace.read_csv(args.a), trace.read_csv(args.b), a_name="A", b_name="B")
@@ -152,6 +166,8 @@ def main(argv=None):
     r = sub.add_parser("research")
     r.add_argument("--stage", choices=["dev", "val", "devval", "oos"], required=True)
     r.add_argument("--component", default=None, help="optional; must equal the parity-frozen component")
+    ng = sub.add_parser("nextgen")
+    ng.add_argument("--stage", choices=["dev", "val", "decision", "oos"], required=True)
     t = sub.add_parser("trace-diff")
     t.add_argument("a")
     t.add_argument("b")
@@ -159,7 +175,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     {"download": cmd_download, "integrity": cmd_integrity, "parity": cmd_parity, "segments": cmd_segments,
-     "research": cmd_research, "trace-diff": cmd_trace_diff}[args.cmd](cfg, args)
+     "research": cmd_research, "nextgen": cmd_nextgen, "trace-diff": cmd_trace_diff}[args.cmd](cfg, args)
 
 
 if __name__ == "__main__":
