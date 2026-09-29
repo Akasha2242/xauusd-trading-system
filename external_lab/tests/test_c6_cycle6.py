@@ -70,3 +70,14 @@ def test_one_slot(rw):
     taken = one_slot(outs)
     for a, b in zip(taken, taken[1:]):
         assert b.sig >= a.exit
+
+
+@pytest.mark.parametrize("which", ["F1", "F2", "G"])
+def test_round2_signals_use_no_future_bars(rw, which):
+    from xlab.c6.round2 import family_F, family_G
+    bars, D = rw
+    gen = (lambda d: family_G(d, {"ext": 1.1, "zone": 0.25})) if which == "G" else (lambda d: family_F(d, which))
+    full = gen(D)
+    assert len(full) > 3
+    Dc = from_bars(bars.slice_until(bars.time[16000]))
+    assert [s for s in full if s.dec5 < 15999] == [s for s in gen(Dc) if s.dec5 < 15999]
