@@ -1439,8 +1439,10 @@ string iParMode = input.string("AUTO", "Baseline parity check", options = ["AUTO
      tooltip = "AUTO: checked when the backtest window equals the reference window (±1 day) and costs are 0.50 / 0.00.")
 int    iParStart = input.time(timestamp("31 Aug 2026 00:00 +0000"), "Parity reference start", group = G_LAB)
 int    iParEnd   = input.time(timestamp("29 Sep 2026 23:59 +0000"), "Parity reference end", group = G_LAB)
-int    iParN     = input.int(106, "Reference B0 trades", group = G_LAB)
-float  iParR     = input.float(-3.02, "Reference B0 net total R", step = 0.01, group = G_LAB)
+// Parity reference = PHASE2 A+E on the SAME explicit window (user TradingView run): 103 trades / −5.87 R net.
+// (The earlier 106 / −3.02 R came from an all-loaded-history run and is kept only in research/33.)
+int    iParN     = input.int(103, "Reference B0 trades (PHASE2 A+E, same window)", group = G_LAB)
+float  iParR     = input.float(-5.87, "Reference B0 net total R (PHASE2 A+E, same window)", step = 0.01, group = G_LAB)
 const int   PAR_TOL_N = 1        // "material" mismatch: more than ±1 trade …
 const float PAR_TOL_R = 0.30     // … or more than ±0.30 R net total
 

@@ -77,3 +77,47 @@ Also useful: run both with the window set to **1970 → 2099** (PHASE2's origina
 
   These are written only for display. No engine, ledger, signal, cost or statistic logic changed; a diff of the file shows additions only.
 - **No parity "fix" was applied**, because no implementation difference was found. Changing code without a verified cause would risk breaking a correct baseline.
+
+---
+
+## 6. Update — definitive same-window PHASE2 run (user, TradingView)
+
+| Run (window 2026-08-31 00:00 → 2026-09-29 23:59 UTC; spread 0.50, slip 0.00) | Trades (valid R) | Net R | Gross R | Net exp | Net PF |
+|---|---|---|---|---|---|
+| **PHASE2 A+E** (unchanged strategy) | **103** | **−5.87** | −1.16 | −0.057 | 0.84 |
+| **DEEP LAB B0** | **109** | **−4.68** | — | — | — |
+
+**Conclusions**
+- The old **106 / −3.02 R** reference came from PHASE2's **all-loaded-history** run (default window 1970 → 2099) on the history loaded at that time. It is **kept here as the historical all-history reference** and is not the parity target for the explicit window.
+- The parity target for the explicit reference window is now **103 trades / −5.87 R net**. This is the DEEP LAB default (`Reference B0 trades` / `Reference B0 net total R`). With the current B0 (109 / −4.68) the banner will correctly show **BASELINE PARITY FAILED**. The target was changed to the correct reference, **not** to make parity pass.
+- There is a **genuine B0 mismatch on the same chart and window**. The static audit (§2) found no differing decision path, so the cause must be located from the trades themselves.
+
+## 7. Trade-by-trade trace (both strategies, identical columns)
+
+- **PHASE2** (display-only addition, committed separately): Statistics page **TRADE TRACE**, input "TRADE TRACE: first trade #". It lists the **experiment** ledger's trades.
+- **DEEP LAB:** Tables **TRADE TRACE**, "Diagnostics / walk-away / trace tables for" = **B0 BASE CLOSE**, input "TRADE TRACE: first trade #".
+
+Both show 25 trades per page, chronological, with the same 15 columns:
+#, signal (RTC close, UTC), side / origin, level, trigger, entry zone, stop, TP1, TP2, entry fill time, fill price, exit type, exit time / price, gross R, net R.
+
+**The first row that differs identifies the diverging setup**:
+- a different signal time means a different signal or a different busy slot;
+- the same signal with a different level, zone or stop means the engine state diverged earlier;
+- the same entry with a different exit means a ledger difference.
+
+The audit continues from that row.
+
+## 8. Areas already audited statically (no difference found)
+
+- **Signal gate:** `evBuyRtcPlan and inWin and sigAllowed`, computed after the engines.
+- **Ledger steps:**
+  - one-trade slot / busy skip; pending entry; next-open fills;
+  - stop / target / ambiguous ordering (open, then 1M, else scored as a stop);
+  - thesis / engine exit scheduling; gap-through-stop exclusion; cost formula.
+- **Engine behaviour:** setup expiry, TP before retest (not chased), reset timing. The engine code is identical apart from the per-engine touch flag, which is false for B0.
+- **Engine state and isolation:**
+  - `EngX` defaults are `touch = false` and `cal = false`.
+  - Each engine has its own memory list.
+  - The shared pivot arrays are written only in the shared step.
+  - Ledgers never write engine state, and T1–T5 ledgers cannot block B0: each ledger has its own slot.
+- **Lifecycle:** PHASE2's experiment engine and DEEP LAB's eB run the same `f_engine` → `f_plan` sequence on every confirmed bar, whatever the trade state.
