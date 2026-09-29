@@ -1,0 +1,17 @@
+{
+ "segments_sha256": "44f850a11a99bcf4946a35e1e364c5413726f773548ecfc28d85ba25a79db843",
+ "component": "mid",
+ "pine_semantics": {
+  "pivot_left_strict": true,
+  "pivot_right_strict": false
+ },
+ "b0_signal_counts_engine_only": {
+  "DEV": 2804,
+  "VAL": 1256,
+  "OOS": 1500
+ },
+ "devval_signals": 4060,
+ "min_devval_b0_trades": 300,
+ "min_oos_b0_trades": 100,
+ "note": "signal counts are engine events (RTC + valid plan) in each window; B0 trades <= signals. No ledger, R, or performance figure was computed when the segments were locked."
+}
