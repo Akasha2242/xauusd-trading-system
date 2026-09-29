@@ -19,6 +19,7 @@ from xlab.config import REPO_ROOT
 
 V22 = REPO_ROOT / "XAUUSD_5M_Structure_Zones_v2_2_RESEARCHED.pine.txt"
 V23 = REPO_ROOT / "XAUUSD_5M_Structure_Zones_v2_3_LIVE.pine.txt"
+V30 = REPO_ROOT / "XAUUSD_5M_Structure_Zones_v3_0_LIVE.pine.txt"
 PROTECTED = ["XAUUSD_5M_Research_Strategy_v2_PHASE2.pine", "XAUUSD_5M_Research_Strategy_v2_3_DEEP_LAB.pine",
              "XAUUSD_5M_Structure_Zones_v2_2_RESEARCHED.pine.txt", "XAUUSD_5M_Research_Strategy_v1_1_FIXED.pine",
              "XAUUSD_5M_Structure_Zones_v2_1_CLEAN.pine.txt"]
@@ -40,6 +41,20 @@ def test_file_format():
     assert lines[0] == "//@version=6"
     assert "\r\n" in raw and "\t" not in raw
     assert 'indicator("XAUUSD 5M Structure Zones v2.3 LIVE"' in raw
+
+
+def test_v30_engine_and_inputs_identical_to_v23():
+    """research/44: no variant validated -> v3.0 keeps the v2.3 engine; only header / labels / status text differ."""
+    _, a = _lines(V23)
+    raw, b = _lines(V30)
+    assert raw.split("\n")[0].strip() == "//@version=6" and "\r\n" in raw and "\t" not in raw
+    ind_a = next(i for i, l in enumerate(a) if l.startswith("indicator("))
+    ind_b = next(i for i, l in enumerate(b) if l.startswith("indicator("))
+    body_a, body_b = a[ind_a + 1:], b[ind_b + 1:]
+    diff = [(x, y) for x, y in zip(body_a, body_b) if x != y]
+    assert len(body_a) == len(body_b) and len(diff) == 4
+    for x, y in diff:
+        assert x.lstrip().startswith(("table.cell(dash", "f_row(dash")) and y.lstrip().startswith(("table.cell(dash", "f_row(dash"))
 
 
 def test_engine_block_byte_identical_to_v22():

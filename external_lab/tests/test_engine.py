@@ -260,3 +260,16 @@ def test_no_plan_rtc_holds_until_invalidation_or_target():
         e = h.step()
         assert not (e.evBuyConf or e.evSellConf)
     assert e.setDir == 1 and e.setRtc and e.state == ST_BUY_RTC     # still held after ~300 bars (> expiry 36)
+
+
+def test_h1a_releases_no_plan_rtc_setup():
+    """research/43 H1a: an RTC without a valid plan resets the setup at that bar's close (frozen B0 keeps it)."""
+    bars = [(102.6, 102.7, 102.4, 102.65)] * 3   # low touches the zone top 102.5, close back above the level
+    for h1, alive in ((None, True), ("reset", False)):
+        h = _setup_harness(bars, h1=h1)
+        h.e.setTp1 = float("nan")
+        h.e.setTp2 = float("nan")
+        h.e.setMoved = h.e.setHit = True
+        e = h.step()   # zone touched + close back above the level -> RTC, no TP1 -> no plan
+        assert e.evBuyRtcNoPlan
+        assert (e.setDir == 1) == alive
