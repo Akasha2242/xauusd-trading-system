@@ -48,15 +48,15 @@ def sweep_signals(ctx):
         h, l, c = ctx.high[i], ctx.low[i], ctx.close[i]
         cand = {}
         # S1: intact confirmed major pivots, each swept once
-        bear = [p for p in pv._intact[id(pv.majPH)] if p.confBar < i and i - p.bar <= TGT_AGE and id(p) not in used_piv
+        bear = [p for p in pv._intact[id(pv.majPH)] if p.confBar < i and i - p.bar <= TGT_AGE and (p.bar, p.kind) not in used_piv
                 and h > p.price and c < p.price]
-        bull = [p for p in pv._intact[id(pv.majPL)] if p.confBar < i and i - p.bar <= TGT_AGE and id(p) not in used_piv
+        bull = [p for p in pv._intact[id(pv.majPL)] if p.confBar < i and i - p.bar <= TGT_AGE and (p.bar, p.kind) not in used_piv
                 and l < p.price and c > p.price]
         if bear and not bull:
-            used_piv.update(id(p) for p in bear)
+            used_piv.update((p.bar, p.kind) for p in bear)
             cand["S1"] = (-1, max(p.price for p in bear))
         elif bull and not bear:
-            used_piv.update(id(p) for p in bull)
+            used_piv.update((p.bar, p.kind) for p in bull)
             cand["S1"] = (1, min(p.price for p in bull))
         # S2: PDH / PDL / Asian high / low, each value swept once
         hs = [x for x in (ctx.pdH[i], ctx.asHv[i]) if not math.isnan(x) and ("H", x) not in used_cal and h > x and c < x]
