@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xlab"
+version = "1.0.0"
+description = "External research lab: exact Python port of the XAUUSD 5M v2.3 DEEP LAB Pine strategy (B0, T1-T5, D1-D5)"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "pyarrow", "requests"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+xlab = "xlab.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["xlab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

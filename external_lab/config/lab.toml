@@ -1,0 +1,55 @@
+# External lab configuration.
+# Everything in [engine] and [lab] mirrors XAUUSD_5M_Research_Strategy_v2_3_DEEP_LAB.pine defaults.
+# Do NOT tune these: research/23 §0 and research/30 §0 freeze them.
+
+[data]
+instrument = "XAU_USD"
+# OANDA v20 REST host for the practice account (read-only candle access only).
+host = "https://api-fxpractice.oanda.com"
+# Dataset start, fixed BEFORE any long-history result was seen (research/34 §4):
+# ~6.7 years of history before the excluded parity month.
+start_utc = "2020-01-01T00:00:00Z"
+# Data end = end of the excluded parity month (2026-09-29 23:59 UTC). Only complete candles are cached.
+end_utc = "2026-09-30T00:00:00Z"
+granularities = ["M5", "M1"]
+# bid / ask / mid are all downloaded (price=BAM); the chart feed is chosen by the parity gate.
+components = ["bid", "mid", "ask"]
+cache_dir = "data_cache"
+page_size = 5000
+
+[costs]
+spread = 0.50
+slippage = 0.00
+stress = [ { spread = 0.75, slippage = 0.00 }, { spread = 1.00, slippage = 0.10 } ]
+
+[parity]
+# research/33 §9: PHASE2 A+E == DEEP LAB B0 on TradingView, OANDA:XAUUSD 5M.
+window_start_utc = "2026-08-31T00:00:00Z"
+window_end_utc = "2026-09-29T23:59:00Z"
+ref_trades = 109
+ref_net_r = -4.68
+ref_gross_r = 0.24
+ref_net_pf = 0.87
+# Secondary reference (research/33 §6): same chart and session, start accidentally 2026-08-31 23:30.
+# Invalid as the parity TARGET but a valid second observation of the same engine on the same data.
+alt_window_start_utc = "2026-08-31T23:30:00Z"
+alt_ref_trades = 103
+alt_ref_net_r = -5.87
+alt_ref_gross_r = -1.16
+alt_ref_net_pf = 0.84
+# The verified TradingView runs were recorded between the commits at 12:47 and 13:10 UTC on 2026-09-29,
+# so the chart's data ended then (the realtime bar is unconfirmed and never processed).
+tv_data_end_min_utc = "2026-09-29T12:30:00Z"
+tv_data_end_max_utc = "2026-09-29T13:10:00Z"
+tol_trades = 1
+tol_net_r = 0.30
+
+[segments]
+# research/23 §3: P = [T0, 2026-08-31 00:00 UTC), T0 = first loaded bar + 2 trading days (warm-up).
+p_end_utc = "2026-08-31T00:00:00Z"
+warmup_trading_days = 2
+dev_share = 0.60
+val_share = 0.20
+oos_share = 0.20
+min_devval_b0_trades = 300
+min_oos_b0_trades = 100

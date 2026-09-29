@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Raw OANDA candles are NOT committed (vendor data; large). The manifest with
+# SHA-256 checksums (data_manifest.json) IS committed for reproducibility.
+data_cache/
+# Local secrets never committed
+.env
+*.token
