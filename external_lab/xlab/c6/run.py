@@ -73,5 +73,28 @@ def step1():
     (OUT / "step1_dev_baselines.json").write_text(json.dumps(res, indent=1, default=str))
 
 
+# research/cycle6 protocol §6 step 2: <= 8 variants of the only retained run (E_15M), DEV only
+STEP2 = {"E0": {}, "E1_trail2": {"trail": 2.0}, "E2_trail4": {"trail": 4.0}, "E3_don10": {"don": 10},
+         "E4_don40": {"don": 40}, "E5_3R_no_trail": {"R": 3.0}, "E6_max60": {"max_bars": 60},
+         "E7_gate_trend4h": {"gate": "trend4h"}, "E8_gate_compress": {"gate": "compress"}}
+
+
+def step2():
+    D = load()
+    S = Sim(D)
+    Bench.sim = S
+    res = {}
+    for vid, p in STEP2.items():
+        sigs = FAMILIES["E"](D, "15M", p)
+        T = one_slot(simulate_all(S, sigs), D.ctx5.time, *DEV)
+        m = summarize(T, D, D.spr5)
+        b = bench_summary(D, "E", "15M", sigs, T, DEV) if m["n"] else {}
+        res[vid] = {"params": p, "metrics": m, "bench": b}
+        print(f"{vid:18s} n={m['n']:4d} gross={m['gross_exp']:+.3f} net={m['net_exp']:+.3f} pf={m['pf']:.2f} "
+              f"st={m['net_stress']:+.3f} hi={m['net_high']:+.3f} L/S={m['buy_exp']:+.3f}/{m['sell_exp']:+.3f} "
+              f"| RAND n={b['RAND']['net_median']:+.3f} LONG n={b['LONG']['net_median']:+.3f} MA n={b['MA']['net_median']:+.3f}", flush=True)
+    (OUT / "step2_E15M_dev_variants.json").write_text(json.dumps(res, indent=1, default=str))
+
+
 if __name__ == "__main__":
-    {"1": step1}[sys.argv[sys.argv.index("--step") + 1]]()
+    {"1": step1, "2": step2}[sys.argv[sys.argv.index("--step") + 1]]()

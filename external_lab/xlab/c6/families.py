@@ -184,18 +184,40 @@ def family_D(D, xtf, p=None):
 
 # ------------------------------------------------------------------ E: HTF Donchian momentum + chandelier trail
 def family_E(D, xtf, p=None):
-    p = {"don": 20, "stop_atr": 2.0, "trail": 3.0, "max_bars": 30, **(p or {})}
+    """gate: None | "trend4h" (4H close vs EMA50(4H), rising/falling over 5 bars, agrees with the breakout)
+             | "compress" (context ATR at or below its trailing 30-feed-day median at the breakout bar)."""
+    p = {"don": 20, "stop_atr": 2.0, "trail": 3.0, "max_bars": 30, "R": 0.0, "gate": None, **(p or {})}
     C = D.tf[CTX[xtf]]
     ctf = CTX[xtf]
+    gate_ok = [True] * C.n
+    if p["gate"] == "trend4h":
+        H4 = D.tf["4H"]
+        e = ema(H4.close, 50)
+        for m in range(C.n):
+            h = last_known(H4, C.known_at[m])
+            gate_ok[m] = h >= 55 and ((H4.close[h] > e[h] and e[h] > e[h - 5]) - (H4.close[h] < e[h] and e[h] < e[h - 5]))
+    elif p["gate"] == "compress":
+        W = 30 * {"1H": 23, "4H": 6}[ctf]
+        win, vals = [], []
+        for m in range(C.n):
+            a = C.atr[m]
+            gate_ok[m] = bool(win) and len(vals) >= W // 2 and a <= win[len(win) // 2]
+            if a == a:
+                bisect.insort(win, a)
+                vals.append(a)
+                if len(vals) > W:
+                    del win[bisect.bisect_left(win, vals[-W - 1])]
     sigs = []
     n = p["don"]
     for m in range(n, C.n):
         dh, dl = max(C.high[m - n:m]), min(C.low[m - n:m])
         a = C.atr[m]
-        if C.close[m] > dh:
-            sigs.append(Signal(C.last5[m], 1, C.close[m] - p["stop_atr"] * a, 0.0, p["trail"], ctf, p["max_bars"], ctf, tag="E"))
-        elif C.close[m] < dl:
-            sigs.append(Signal(C.last5[m], -1, C.close[m] + p["stop_atr"] * a, 0.0, p["trail"], ctf, p["max_bars"], ctf, tag="E"))
+        g = gate_ok[m]
+        tr_k = 0.0 if p["R"] else p["trail"]
+        if C.close[m] > dh and (g is True or g == 1):
+            sigs.append(Signal(C.last5[m], 1, C.close[m] - p["stop_atr"] * a, p["R"], tr_k, ctf, p["max_bars"], ctf, tag="E"))
+        elif C.close[m] < dl and (g is True or g == -1):
+            sigs.append(Signal(C.last5[m], -1, C.close[m] + p["stop_atr"] * a, p["R"], tr_k, ctf, p["max_bars"], ctf, tag="E"))
     return sigs
 
 
