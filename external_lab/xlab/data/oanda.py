@@ -109,8 +109,10 @@ class OandaClient:
             first = False
             if log:
                 log(f"{instrument} {granularity} -> {iso(last)[:16]} ({len(rows)} rows)")
-            if last >= end_ms or len(batch) < page:
-                # past the requested end, or fewer than a full page = reached the present
+            # Stop only when past the requested end or at the present (an incomplete candle = the live
+            # candle). A short page is NOT an end marker: with includeFirst=false OANDA returns count-1
+            # candles, so the former `len(batch) < page` test truncated every month after 2 pages.
+            if last >= end_ms or not batch[-1]["complete"]:
                 break
             time.sleep(self.pause)
         return rows

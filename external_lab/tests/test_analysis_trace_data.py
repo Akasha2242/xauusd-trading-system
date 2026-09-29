@@ -145,6 +145,36 @@ def test_oanda_parse_and_pagination(monkeypatch):
     assert rows[0]["bid_h"] == 2001.0
 
 
+def test_oanda_pagination_short_pages_continue(monkeypatch):
+    """Regression (real OANDA behaviour, session 2): with includeFirst=false OANDA returns count-1
+    candles. A short page must NOT end the download; only the requested end or the live candle does."""
+    monkeypatch.setenv("OANDA_API_TOKEN", "test-token-123")
+    step = 60_000
+    start = oanda.parse_time("2026-09-01T00:00:00Z")
+
+    def cndl(ms, complete=True):
+        q = {"o": "1", "h": "1", "l": "1", "c": "1"}
+        return {"time": oanda.iso(ms), "complete": complete, "volume": 1, "bid": q, "mid": q, "ask": q}
+
+    class Resp:
+        def __init__(self, d):
+            self.status_code, self._d, self.text = 200, d, ""
+
+        def json(self):
+            return self._d
+
+    class Sess:
+        def get(self, url, params, headers, timeout):
+            t0 = oanda.parse_time(params["from"])
+            k0 = 0 if params["includeFirst"] == "true" else 1
+            n = params["count"] - k0            # OANDA: count-1 candles when includeFirst=false
+            return Resp({"candles": [cndl(t0 + (k0 + k) * step) for k in range(n)]})
+
+    cli = oanda.OandaClient("https://example.invalid", session=Sess(), pause=0)
+    rows = cli.candles("XAU_USD", "M1", start, start + 30 * step, page=5)
+    assert [(r["time"] - start) // step for r in rows] == list(range(30))
+
+
 def test_token_masked_in_errors(monkeypatch):
     monkeypatch.setenv("OANDA_API_TOKEN", "secret-abc")
     assert "secret-abc" not in oanda._mask("bad secret-abc here")
