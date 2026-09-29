@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>v4 sender</title>
+<body>sending…
+<script>
+// Local helper for compile checks only: hands the v4 Pine text to the TradingView tab that opened it.
+fetch('/XAUUSD_5M_Structure_Zones_v4_LIVE.pine.txt', {cache: 'no-store'}).then(r => r.text()).then(t => {
+  if (window.parent && window.parent !== window) { window.parent.postMessage({kind: 'v4pine', text: t}, '*'); document.body.textContent = 'sent ' + t.length; }
+  else { document.body.textContent = "no parent"; }
+});
+</script>

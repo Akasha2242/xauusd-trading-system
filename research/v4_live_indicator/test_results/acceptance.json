@@ -1,0 +1,76 @@
+{
+ "window": [
+  "2026-03-01T00:00:00Z",
+  "2026-09-29T15:00:00Z"
+ ],
+ "invariants": {
+  "bars_checked": 41443,
+  "violations": {
+   "confirmed_only_when_rtc_and_valid": 0,
+   "no_entry_wording_before_rtc": 0,
+   "tp1_hit_never_invites_entry": 0,
+   "trigger_locked_for_setup": 0,
+   "potential_values_frozen": 0,
+   "exec_ref_is_next_open": 0,
+   "zone_hit_never_confirmed": 0
+  },
+  "all_pass": true
+ },
+ "cases": {
+  "A_idle": {
+   "bar_utc": "2026-04-01 01:00",
+   "headline": "WAIT",
+   "action": "NO ACTIVE ENTRY",
+   "file": "research/v4_live_indicator/examples/case_A_idle.png"
+  },
+  "B_breakout": {
+   "bar_utc": "2026-04-01 00:00",
+   "headline": "BUY SETUP",
+   "action": "DO NOT ENTER \u2014 price must first reach the move-away level, then return",
+   "file": "research/v4_live_indicator/examples/case_B_breakout.png"
+  },
+  "C_move_away": {
+   "bar_utc": "2026-04-01 06:20",
+   "headline": "BUY SETUP",
+   "action": "DO NOT ENTER YET \u2014 wait for price to return to the zone",
+   "file": "research/v4_live_indicator/examples/case_C_move_away.png"
+  },
+  "D_approaching_zone": {
+   "bar_utc": "2026-04-01 00:05",
+   "headline": "BUY SETUP",
+   "action": "DO NOT ENTER YET \u2014 wait for a zone touch + 5M close",
+   "file": "research/v4_live_indicator/examples/case_D_approaching_zone.png"
+  },
+  "E_zone_hit": {
+   "bar_utc": "2026-04-06 18:25",
+   "headline": "BUY SETUP",
+   "action": "WAIT FOR COMPLETED 5M REJECTION \u2014 DO NOT ENTER YET",
+   "file": "research/v4_live_indicator/examples/case_E_zone_hit.png"
+  },
+  "F_confirmed": {
+   "bar_utc": "2026-04-01 00:10",
+   "headline": "BUY CONFIRMED",
+   "action": "ENTRY: NEXT 5M OPEN / LIVE MARKET",
+   "file": "research/v4_live_indicator/examples/case_F_confirmed.png"
+  },
+  "G_invalidated": {
+   "bar_utc": "2026-04-01 01:45",
+   "headline": "INVALIDATED",
+   "action": "NO ACTIVE ENTRY \u2014 WAIT FOR THE NEXT SETUP",
+   "file": "research/v4_live_indicator/examples/case_G_invalidated.png"
+  },
+  "H_stale_or_chase": {
+   "bar_utc": "2026-04-01 00:20",
+   "headline": "BUY CONFIRMED",
+   "action": "DO NOT CHASE",
+   "file": "research/v4_live_indicator/examples/case_H_stale_or_chase.png"
+  },
+  "I_tp1_hit": {
+   "bar_utc": "2026-04-01 05:30",
+   "headline": "BUY CONFIRMED",
+   "action": "TP1 REACHED \u2014 DO NOT CHASE",
+   "file": "research/v4_live_indicator/examples/case_I_tp1_hit.png"
+  }
+ },
+ "missing_cases": []
+}

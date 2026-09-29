@@ -1,0 +1,28 @@
+//@version=6
+// =====================================================================================
+// XAUUSD 5M Structure Zones v4 LIVE
+// A LIVE DECISION / UI / USABILITY rebuild of v3.1.2 CHANNEL LIVE (v3.1.2 file unchanged).
+//
+// ENGINE: UNCHANGED. Every engine line of v3.1.2 (constants, types, helpers, series, persistent
+// state, the completed-bar state machine and the F-06 trade-plan validity) is copied BYTE-FOR-BYTE
+// by research/v4_live_indicator/build_v4.py, and every engine input keeps its type, default,
+// options and bounds. Verified by external_lab/tests/test_v4_live_parity.py. Default retest mode:
+// 5M CLOSE REJECTION (the tested B0 entry). TOUCH ENTRY remains a REJECTED, non-default option.
+//
+// WHAT v4 CHANGES (display / alerts only):
+//   * ONE "CURRENT ACTION" panel: what price is doing, WAIT / WATCH / SETUP / CONFIRMED, what to do.
+//   * BREAKOUT TRIGGER (a level that must break — never an entry) is drawn differently from the
+//     ENTRY / RETEST ZONE (where price must return after the breakout + move-away).
+//   * POTENTIAL entry / SL / TP / R before confirmation (frozen setup geometry, never live price).
+//   * CONFIRMED: signal at the completed 5M close; execution reference = the NEXT 5M OPEN.
+//   * Loud warnings: ZONE HIT — WAIT FOR 5M CLOSE, DO NOT CHASE, OLD SIGNAL, TP1 REACHED,
+//     SETUP INVALID, NO TRADE — reason.
+//   * Clean one-time alerts with full plan values; optional JSON payload (no broker, no orders).
+//   * LIVE CLEAN (default) vs AUDIT / DEBUG (full v3.1.2 technical dashboard + history markers).
+//
+// ANALYSIS / VISUALISATION ONLY. INDICATOR, NOT A STRATEGY. No orders, no broker code.
+// Research status: signal profitability NOT validated (research/40, /44, /46, /54, cycles 5–6).
+// =====================================================================================
+indicator("XAUUSD 5M Structure Zones v4 LIVE", shorttitle = "XAU5M v4", overlay = true,
+     max_lines_count = 150, max_labels_count = 150, max_boxes_count = 30)
+

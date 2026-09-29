@@ -1,0 +1,145 @@
+// ────────────────────
+// INPUTS (v4: regrouped; the most useful settings first)
+// Engine inputs are copied from v3.1.2 by build_v4.py with ONLY their settings group changed:
+// same variable, type, default, options and bounds (enforced by test_v4_live_parity.py).
+// ────────────────────
+const string G_LD = "1 · LIVE DISPLAY"
+const string G_SE = "2 · STRUCTURE ENGINE (tested defaults — change only for research)"
+const string G_ER = "3 · ENTRY / RETEST (engine)"
+const string G_TI = "4 · TARGET / INVALIDATION (engine)"
+const string G_RK = "5 · RISK ESTIMATE (manual — NOT broker data)"
+const string G_CX = "6 · CONTEXT (display only — never changes a signal)"
+const string G_AL = "8 · ALERTS"
+const string G_DB = "9 · DEBUG / TESTING"
+
+// ── 1 · LIVE DISPLAY ──
+string iView = input.string(DM_LIVE, "Display mode", options = [DM_LIVE, DM_AUDIT], group = G_LD,
+     tooltip = "LIVE CLEAN (default): the CURRENT ACTION panel, triggers, the retest zone, entry / SL / TP1 / TP2, R and warnings only. AUDIT / DEBUG: also the full technical dashboard, historical event markers, memory levels and cluster details. The signal engine is identical in both modes.")
+// v3.1.2 engine-section names derived from the single display-mode switch (display only)
+string iUiMode      = iView == DM_LIVE ? UI_COMPACT : UI_DEBUG
+string iDisplayMode = iView
+bool   iPanel      = input.bool(true, "Show CURRENT ACTION panel", group = G_LD)
+string iPanelPos   = input.string("Top Right", "Panel position", options = ["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group = G_LD)
+string iPanelSize  = input.string("normal", "Panel text size", options = ["small", "normal", "large"], group = G_LD)
+bool   iStatusTag  = input.bool(true, "Status tag next to the last candle", group = G_LD,
+     tooltip = "One short line next to price: WAIT / SETUP / ZONE HIT — WAIT FOR 5M CLOSE / CONFIRMED / DO NOT CHASE.")
+bool   iPotential  = input.bool(true, "Show POTENTIAL SL / TP1 / TP2 before confirmation", group = G_LD,
+     tooltip = "Frozen at the breakout (setup geometry). They never move with live price. Labelled POTENTIAL until a 5M close confirms the retest.")
+bool   iShowMarker = input.bool(true, "Mark the active signal's confirmation candle", group = G_LD)
+int    iStaleBars  = input.int(12, "OLD SIGNAL after N bars (do not chase)", minval = 1, group = G_LD,
+     tooltip = "Display only. 12 x 5M = 1 hour. Never ends or blocks the engine's setup.")
+float  iChasePct   = input.float(50, "DO NOT CHASE when price has covered this % of the way to TP1", minval = 1, maxval = 100, step = 5, group = G_LD,
+     tooltip = "Display only. Measured from the entry reference toward TP1 with the current price.")
+float  iNoChaseAtr = input.float(1.0, "DO NOT CHASE when price is this far beyond the entry (x ATR)", minval = 0.1, step = 0.1, group = G_LD)
+float  iLowRR      = input.float(1.0, "Tag R below this as LOW R", minval = 0.1, step = 0.1, group = G_LD,
+     tooltip = "Descriptive tag only. There is NO minimum-R filter (research/54: a minimum R:R made results worse).")
+int    iExt        = input.int(20, "Extend drawings right (bars)", minval = 1, maxval = 200, group = G_LD)
+string iLblSize    = input.string("small", "Chart label size", options = ["tiny", "small", "normal"], group = G_LD)
+bool   iCtxRow     = input.bool(true, "Context summary row in the panel", group = G_LD)
+
+// ── 2 · STRUCTURE ENGINE ──
+//@@INPUT iEngine G_SE
+//@@INPUT iDisableOutside G_SE
+//@@INPUT iP5L G_SE
+//@@INPUT iP5R G_SE
+//@@INPUT iMinL G_SE
+//@@INPUT iMinR G_SE
+//@@INPUT iMinSwingAtr G_SE
+//@@INPUT iMinShiftAtr G_SE
+//@@INPUT iPivotMemory G_SE
+//@@INPUT iAtrLen G_SE
+
+// ── 3 · ENTRY / RETEST ──
+//@@INPUT iRetestMode G_ER
+//@@INPUT iTrigMode G_ER
+//@@INPUT iTrigUsd G_ER
+//@@INPUT iTrigAtr G_ER
+//@@INPUT iEntMode G_ER
+//@@INPUT iEntUsd G_ER
+//@@INPUT iEntAtr G_ER
+//@@INPUT iMoveMode G_ER
+//@@INPUT iMoveUsd G_ER
+//@@INPUT iMoveAtr G_ER
+//@@INPUT iRecMode G_ER
+//@@INPUT iRecUsd G_ER
+//@@INPUT iRecAtr G_ER
+//@@INPUT iExpiry G_ER
+//@@INPUT iUse1m G_ER
+//@@INPUT iArmMode G_ER
+//@@INPUT iArmUsd G_ER
+//@@INPUT iArmAtr G_ER
+//@@INPUT iRangeMaxAtr G_ER
+//@@INPUT iZoneMode G_ER
+//@@INPUT iZoneUsd G_ER
+//@@INPUT iZoneAtr G_ER
+int    iZoneBack = input.int(20, "Reaction area box starts at most N bars back", minval = 1, group = G_ER)
+
+// ── 4 · TARGET / INVALIDATION ──
+//@@INPUT iShowTargets G_TI
+//@@INPUT iAllowProj G_TI
+//@@INPUT iMaxTgtAge G_TI
+//@@INPUT iMaxInvAge G_TI
+//@@INPUT iInvBufAtr G_TI
+
+// ── 5 · RISK ESTIMATE ──
+bool   iRiskPnl  = input.bool(false, "Show risk / lot rows in the panel", group = G_RK)
+float  iAcct     = input.float(10000, "Account size (USD) — typed by you", minval = 0, group = G_RK)
+float  iRiskPct  = input.float(0.5, "Risk per trade (% of account)", minval = 0, step = 0.05, group = G_RK)
+float  iRisk1    = input.float(25, "Debug: risk A (USD)", minval = 0, group = G_RK)
+float  iRisk2    = input.float(50, "Debug: risk B (USD)", minval = 0, group = G_RK)
+//@@INPUT iContract G_RK
+//@@INPUT iMinLot G_RK
+//@@INPUT iLotStep G_RK
+float  iSpread   = input.float(0.50, "Estimated spread (USD price)", minval = 0.0, step = 0.05, group = G_RK,
+     tooltip = "Added to the stop distance for the lot estimate only. The script cannot see your broker's spread.")
+float  iManLot   = input.float(0.0, "Manual lot (0 = estimate from account size x risk %)", minval = 0.0, step = 0.01, group = G_RK)
+
+// ── 6 · CONTEXT ──
+bool   iCtxPD    = input.bool(true,  "Previous day high / low (PDH / PDL)", group = G_CX)
+bool   iCtxPW    = input.bool(false, "Previous week high / low (PWH / PWL)", group = G_CX)
+bool   iCtxDO    = input.bool(false, "Current day open", group = G_CX)
+bool   iCtxAs    = input.bool(false, "Asian session high / low", group = G_CX)
+bool   iCtxLon   = input.bool(false, "London session high / low", group = G_CX)
+string iSessAsia = input.session("0900-1800", "Asia session (Asia/Tokyo time)", group = G_CX)
+string iSessLon  = input.session("0800-1700", "London session (Europe/London time)", group = G_CX)
+string iSessNy   = input.session("0800-1700", "New York session (America/New_York time)", group = G_CX)
+bool   iShowSess = input.bool(false, "Session shading (Asia / London / New York)", group = G_CX)
+bool   iCtxSweep = input.bool(false, "Liquidity-sweep markers", group = G_CX)
+float  iSwPen    = input.float(0.05, "Sweep: min trade beyond level (x ATR)", minval = 0.0, step = 0.05, group = G_CX)
+bool   iCtxBos   = input.bool(false, "BOS / CHoCH labels (confirmed 5M swings)", group = G_CX)
+bool   iCtxPrem  = input.bool(false, "Premium / discount shading (last confirmed major swing range)", group = G_CX)
+bool   iShowSwings = input.bool(false, "HH / HL / LH / LL labels (confirmed 5M swings)", group = G_CX)
+bool   iShowRound  = input.bool(false, "Round-number levels", group = G_CX)
+float  iRoundStep  = input.float(10, "Round-number step (USD)", minval = 0.5, step = 0.5, group = G_CX)
+bool   iShowEma    = input.bool(false, "Show EMA", group = G_CX)
+//@@INPUT iEmaLen G_CX
+//@@INPUT iP15L G_CX
+//@@INPUT iP15R G_CX
+//@@INPUT iP1hL G_CX
+//@@INPUT iP1hR G_CX
+//@@INPUT iVolLen G_CX
+
+// ── 7 · STRUCTURAL CHANNEL (the v3.1.2 display-only channel; never gates a signal) ──
+const string G_CH = "7 · STRUCTURAL CHANNEL (display only)"
+bool   iCh      = input.bool(true,  "Show Structural Channel", group = G_CH)
+bool   iChMid   = input.bool(true,  "Show Channel Midline", group = G_CH)
+bool   iChFill  = input.bool(true,  "Show Channel Fill", group = G_CH)
+bool   iChAnc   = input.bool(false, "Show Channel Anchors", group = G_CH)
+string iChHist  = input.string("Current Only", "Channel History", options = ["Current Only", "Last 3", "Last 5"], group = G_CH)
+bool   iChDbg   = input.bool(false, "Show Channel Debug", group = G_CH)
+int    chKeep   = iChHist == "Current Only" ? 0 : iChHist == "Last 3" ? 3 : 5
+
+// ── 8 · ALERTS ──
+bool   iAlertFn   = input.bool(true, "Human-readable alert() messages (use 'Any alert() function call')", group = G_AL)
+bool   iAlertLive = input.bool(true, "Live ZONE HIT alert as soon as price enters the zone (before the 5M close)", group = G_AL,
+     tooltip = "Realtime only, once per bar. Says NOT CONFIRMED YET. It never creates or changes a signal.")
+bool   iJson      = input.bool(false, "Also send a machine-readable JSON alert() (for future automation; no orders)", group = G_AL)
+
+// ── 9 · DEBUG / TESTING ──
+string iDashPos     = input.string("Bottom Left", "AUDIT dashboard position", options = ["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group = G_DB)
+//@@INPUT iDashSize G_DB
+bool   iHistMarkers = input.bool(false, "Historical event markers (also in LIVE CLEAN)", group = G_DB)
+bool   iShowMkt     = input.bool(false, "Market status row in AUDIT (schedule estimate)", group = G_DB)
+int    iBrkStart    = input.int(17 * 60, "Daily break start (minutes after 00:00 New York)", minval = 0, maxval = 1439, group = G_DB)
+int    iBrkLen      = input.int(60, "Daily break length (minutes)", minval = 1, maxval = 180, group = G_DB)
+

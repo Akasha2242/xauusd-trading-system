@@ -1,0 +1,468 @@
+
+// =====================================================================================
+// [v4] DISPLAY / UI / ALERT LAYER
+// Everything below only READS engine variables. Nothing here assigns an engine variable or field,
+// mutates an engine array / object, calls request.*, uses lookahead or reads future bars.
+// (Enforced by external_lab/tests/test_v4_live_parity.py.)
+// =====================================================================================
+//@@V312 1259-1363
+//@@V312 1365-1392
+//@@V312 1394-1398
+
+// ── [v3.1] context layer (unchanged code; inputs regrouped in section 6, v4 defaults quieter) ──
+//@@V312 1941-2092
+
+// ── [v3.1.2] structural channel (unchanged code; inputs in section 7) ──
+//@@V312 2198-2208
+//@@V312 2217-2338
+
+// =====================================================================================
+// [v4] LIVE VALUES (display only)
+// =====================================================================================
+// Execution reference: the signal is known at the completed 5M close; a market order can only fill
+// from the NEXT 5M OPEN. v4 captures that open (fixed once the bar opens: no repaint) and shows the
+// confirmation close separately. Before the next bar opens the entry is "NEXT 5M OPEN / LIVE MARKET".
+var float v4Exec = na
+if setDir == 0 or not setRtc
+    v4Exec := na
+else if na(v4Exec) and not na(setRtcBar) and bar_index > setRtcBar
+    v4Exec := open
+
+color  v4Col   = setDir == 1 ? C_BULL : setDir == -1 ? C_BEAR : C_NEUT
+string v4Side  = setDir == 1 ? "BUY" : setDir == -1 ? "SELL" : ""
+string v4Ico   = setDir == 1 ? "🟢 " : setDir == -1 ? "🔴 " : ""
+float  v4ZNear = setDir == 1 ? setZoneTop : setDir == -1 ? setZoneBot : na
+float  v4Away  = setDir == 0 or na(setMoveDist) ? na : v4ZNear + setDir * setMoveDist
+// POTENTIAL entry before confirmation = entry-zone midpoint: frozen at the breakout, never live price
+float  v4Pot   = setDir != 0 and not setRtc ? (setZoneTop + setZoneBot) / 2 : na
+float  v4Entry = setDir != 0 and setRtc ? (na(v4Exec) ? setRtcClose : v4Exec) : na
+float  v4Ref   = setRtc ? v4Entry : v4Pot
+float  v4R1    = f_rr(setDir, v4Ref, setInv, setTp1)
+float  v4R2    = f_rr(setDir, v4Ref, setInv, setTp2)
+float  v4R1c   = setRtc ? f_rr(setDir, setRtcClose, setInv, setTp1) : na   // alerts: from the confirmation close
+float  v4R2c   = setRtc ? f_rr(setDir, setRtcClose, setInv, setTp2) : na
+
+bool   v4Valid    = setDir != 0 and setRtc and tradePlanValid
+bool   v4Tp1Now   = setDir != 0 and setRtc and not na(setTp1) and not na(setRtcBar) and bar_index > setRtcBar and setDir * ((setDir == 1 ? high : low) - setTp1) >= 0
+bool   v4Tp1      = uiTp1Hit or v4Tp1Now
+float  v4Prog     = not v4Valid or na(v4Entry) or na(setTp1) or setDir * (setTp1 - v4Entry) <= 0 ? na : setDir * (close - v4Entry) / (setDir * (setTp1 - v4Entry)) * 100
+float  v4ExtAtr   = not v4Valid or na(v4Entry) or atr <= 0 ? na : setDir * (close - v4Entry) / atr
+bool   v4BeyondSL = setDir != 0 and not na(setInv) and setDir * (close - setInv) <= 0
+bool   v4Chase    = v4Valid and not v4Tp1 and ((not na(v4Prog) and v4Prog >= iChasePct) or (not na(v4ExtAtr) and v4ExtAtr >= iNoChaseAtr))
+bool   v4Old      = v4Valid and nz(uiAge) > iStaleBars
+bool   v4Go       = v4Valid and not v4Tp1 and not v4BeyondSL and not v4Chase and not v4Old   // the only "entry allowed" state
+// live (realtime, not yet closed) candle already inside the retest zone after the move-away
+bool   v4LiveTouch = barstate.isrealtime and setDir != 0 and setMoved and not setHit and not setRtc and setDir * ((setDir == 1 ? low : high) - v4ZNear) <= 0
+
+// ── context summary (information only; nothing here is a filter or a probability) ──
+int    v4S5    = f_classify(lastPH5, prevPH5, lastPL5, prevPL5, close)
+string v4S5T   = v4S5 == S_BULL ? "Bullish" : v4S5 == S_BEAR ? "Bearish" : v4S5 == S_TRANS ? "Transition" : "Range"
+float  v4ChPos = iCh and chDir != 0 and chW > 0 ? (close - f_chLo(bar_index)) / chW : na
+string v4ChT   = not iCh ? "off" : chDir == 1 ? "Rising" : chDir == -1 ? "Falling" : "none"
+string v4ChL   = na(v4ChPos) ? "" : v4ChPos > 0.66 ? " (near upper)" : v4ChPos < 0.33 ? " (near lower)" : " (middle)"
+bool   v4InNy  = timeframe.isintraday and not na(time(timeframe.period, iSessNy, "America/New_York"))
+string v4Sess  = cxInLon and v4InNy ? "London / NY" : v4InNy ? "New York" : cxInLon ? "London" : cxInAs ? "Asia" : "off-session"
+string v4Loc   = cxPD == "PREMIUM" ? "Premium" : cxPD == "DISCOUNT" ? "Discount" : cxPD == "EQUILIBRIUM" ? "Equilibrium" : "—"
+bool   v4NearPD = (not na(cxPDH) and math.abs(close - cxPDH) <= 0.5 * atr) or (not na(cxPDL) and math.abs(close - cxPDL) <= 0.5 * atr)
+string v4CtxTxt = "5M " + v4S5T + " · Channel " + v4ChT + v4ChL + " · " + v4Loc + " · " + v4Sess + (v4NearPD ? " · near PDH/PDL" : "")
+
+// ── one user-facing lifecycle (the internal state machine is unchanged; see UI_STATE_MAP.md) ──
+// returns [headline, status line, action line, headline colour, action colour, action is a warning]
+f_v4Status() =>
+    string hd = "WAIT"
+    string st = "No active setup"
+    string ac = "NO ACTIVE ENTRY"
+    color  hc = color.new(C_NEUT, 55)
+    color  acc = C_HDR
+    bool   warn = false
+    if setDir == 0
+        if not sigAllowed
+            hd := "SIGNALS OFF"
+            st := "Designed for XAUUSD 5M only"
+            ac := "NO SETUPS ON THIS CHART"
+            warn := true
+        else if not na(uiEndBar) and bar_index - uiEndBar <= END_SHOW_BARS and uiEndTxt != ""
+            hd := uiEndTxt
+            st := "Last setup ended " + str.tostring(bar_index - uiEndBar) + (bar_index - uiEndBar == 1 ? " bar ago" : " bars ago")
+            ac := "NO ACTIVE ENTRY — WAIT FOR THE NEXT SETUP"
+            warn := true
+        else if state == ST_BUY_ARMED
+            hd := "BUY WATCH"
+            hc := color.new(C_BULL, 55)
+            st := "Price is near the BUY breakout trigger"
+            ac := "NOT AN ENTRY — a 5M CLOSE above " + f_fmt(curBuyTrig) + " only STARTS a setup"
+        else if state == ST_SELL_ARMED
+            hd := "SELL WATCH"
+            hc := color.new(C_BEAR, 55)
+            st := "Price is near the SELL breakout trigger"
+            ac := "NOT AN ENTRY — a 5M CLOSE below " + f_fmt(curSellTrig) + " only STARTS a setup"
+        else
+            st := rebuildPending ? "Waiting for a new confirmed swing" : state == ST_RANGE ? "Price inside the structure range" : "No active setup"
+    else if setRtc
+        if not tradePlanValid
+            hd := v4Ico + v4Side + " — NO TRADE"
+            hc := color.new(v4Col, 60)
+            st := "Retest confirmed, but the plan is incomplete"
+            ac := "NO TRADE — " + planGap
+            warn := true
+        else
+            hd := v4Ico + v4Side + " CONFIRMED"
+            hc := v4Col
+            st := uiAge == 0 ? "Confirmed on the last 5M close" : "Confirmed " + str.tostring(uiAge) + (uiAge == 1 ? " bar ago" : " bars ago")
+            if v4Tp1
+                ac := "TP1 REACHED — DO NOT CHASE"
+                warn := true
+            else if v4BeyondSL
+                ac := "SETUP INVALID — PRICE AT / BEYOND SL — DO NOT ENTER"
+                warn := true
+            else if v4Chase
+                ac := "DO NOT CHASE — " + (na(v4Prog) ? "" : str.tostring(math.min(v4Prog, 999), "0") + "% TO TP1, ") + str.tostring(nz(v4ExtAtr), "0.0") + " ATR FROM ENTRY"
+                warn := true
+            else if v4Old
+                ac := "OLD SIGNAL (" + str.tostring(uiAge) + " BARS) — DO NOT CHASE"
+                warn := true
+            else
+                ac := na(v4Exec) ? "ENTRY: NEXT 5M OPEN / LIVE MARKET" : "ENTRY REFERENCE " + f_fmt(v4Exec) + " (5M OPEN AFTER CONFIRMATION)"
+                acc := v4Col
+    else
+        hd := v4Ico + v4Side + " SETUP"
+        hc := color.new(v4Col, 45)
+        warn := true
+        if v4BeyondSL
+            st := "Price is at / beyond the SL reference"
+            ac := "SETUP FAILING — DO NOT ENTER"
+        else if setHit or v4LiveTouch
+            st := v4Side + " ZONE HIT" + (setHit ? "" : " (live candle)")
+            ac := touchEntry ? "TOUCH MODE (rejected in research) — CONFIRMS ONLY AT THE 5M CLOSE" : "WAIT FOR COMPLETED 5M REJECTION — DO NOT ENTER YET"
+        else if state == ST_BUY_RETEST or state == ST_SELL_RETEST
+            st := v4Side + " RETEST ZONE ACTIVE — price near the zone"
+            ac := "DO NOT ENTER YET — wait for a zone touch + 5M close " + (setDir == 1 ? "above " : "below ") + f_fmt(setLevel)
+        else if setMoved
+            st := v4Side + " RETEST ZONE ACTIVE — waiting for the retest"
+            ac := "DO NOT ENTER YET — wait for price to return to the zone"
+        else
+            st := v4Side + " BREAKOUT CONFIRMED — waiting for move-away"
+            ac := "DO NOT ENTER — price must first reach " + f_fmt(v4Away) + ", then return"
+    if warn
+        acc := C_WARN
+    [hd, st, ac, hc, acc, warn]
+
+// short text for the on-chart status tag
+f_v4Tag() =>
+    string t = "WAIT"
+    if setDir == 0
+        t := not na(uiEndBar) and bar_index - uiEndBar <= END_SHOW_BARS and uiEndTxt != "" ? uiEndTxt : state == ST_BUY_ARMED ? "BUY WATCH — not an entry" : state == ST_SELL_ARMED ? "SELL WATCH — not an entry" : "WAIT"
+    else if setRtc
+        t := not tradePlanValid ? v4Side + " — NO TRADE" : v4Tp1 ? v4Side + " — TP1 REACHED — DO NOT CHASE" : v4BeyondSL ? v4Side + " — SETUP INVALID" : v4Chase or v4Old ? v4Side + " — DO NOT CHASE" : v4Side + " CONFIRMED — ENTRY " + (na(v4Exec) ? "NEXT OPEN" : f_fmt(v4Exec))
+    else
+        t := (setHit or v4LiveTouch) ? v4Side + " ZONE HIT — WAIT FOR 5M CLOSE" : setMoved ? v4Side + " SETUP — WAIT FOR RETEST" : v4Side + " BREAKOUT — WAIT FOR MOVE-AWAY"
+    t
+
+// right-side price labels: collect, then place; labels closer than 'gap' in price are MERGED into one
+// label (e.g. "TP2 … · TP1 …") instead of being drawn on top of each other
+f_lq(array<float> ys, array<string> ts, array<color> cs, float y, string t, color c) =>
+    if not na(y) and t != ""
+        array.push(ys, y)
+        array.push(ts, t)
+        array.push(cs, c)
+    0
+
+f_lplace(array<label> lbs, array<float> ys, array<string> ts, array<color> cs, int x0, float gap, string sz) =>
+    int n = array.size(ys)
+    if n > 0
+        array<int> idx = array.sort_indices(ys, order.ascending)
+        float gY = na
+        string gT = ""
+        color gC = C_TXT
+        for k = 0 to n - 1
+            int j = array.get(idx, k)
+            float y = array.get(ys, j)
+            if not na(gY) and y - gY < gap
+                gT := array.get(ts, j) + "   ·   " + gT
+            else
+                if not na(gY)
+                    array.push(lbs, label.new(x0, gY, gT, xloc = xloc.bar_index, yloc = yloc.price, color = color.new(color.black, 100),
+                         style = label.style_label_left, textcolor = gC, size = sz))
+                gY := y
+                gT := array.get(ts, j)
+                gC := array.get(cs, j)
+        array.push(lbs, label.new(x0, gY, gT, xloc = xloc.bar_index, yloc = yloc.price, color = color.new(color.black, 100),
+             style = label.style_label_left, textcolor = gC, size = sz))
+    0
+
+// =====================================================================================
+// [v4] DRAWINGS — rebuilt on the last bar only (one set of objects at any time)
+// LIVE CLEAN: idle = BUY / SELL WATCH triggers + faint reaction areas; active = ONE retest zone,
+// the locked breakout trigger, (potential) SL / TP1 / TP2, and ENTRY after confirmation.
+// AUDIT / DEBUG: the v3.1.2 detailed drawings.
+// =====================================================================================
+//@@V312 1482-1502
+    // ── AUDIT / DEBUG drawings (v3.1.2 detailed mode, unchanged) ──
+//@@V312 1504-1548
+    // ── [v4] LIVE CLEAN drawings (right-side price labels are collected, then placed without overlap) ──
+    if compact
+        array<float>  lqY = array.new<float>()
+        array<string> lqT = array.new<string>()
+        array<color>  lqC = array.new<color>()
+        if setDir == 0
+            if not na(resLevel)
+                float bt = resLevel + resBuf
+                string bd = close > bt ? "  (price above — needs a fresh 5M close cross)" : "  (+" + f_fmt(bt - close) + ")"
+                f_hline(gLines, gLabels, resBar, xR, bt, C_BULL, 2, line.style_dashed, "", label.style_label_left, sz)
+                f_lq(lqY, lqT, lqC, bt, "BUY WATCH — breakout ABOVE " + f_fmt(bt) + bd + "  🔒 " + str.tostring(bar_index - nz(resLockBar, bar_index)) + " bars", C_BULL)
+                f_zone(gBoxes, math.max(resBar, xZoneMin), xR, resLevel, math.min(resLevel - resZone, nz(resM.zoneFar, resLevel)), C_NEUT, "RESISTANCE AREA — not a sell", size.tiny, 93, 1)
+            if not na(supLevel)
+                float st2 = supLevel - supBuf
+                string sd2 = close < st2 ? "  (price below — needs a fresh 5M close cross)" : "  (−" + f_fmt(close - st2) + ")"
+                f_hline(gLines, gLabels, supBar, xR, st2, C_BEAR, 2, line.style_dashed, "", label.style_label_left, sz)
+                f_lq(lqY, lqT, lqC, st2, "SELL WATCH — breakout BELOW " + f_fmt(st2) + sd2 + "  🔒 " + str.tostring(bar_index - nz(supLockBar, bar_index)) + " bars", C_BEAR)
+                f_zone(gBoxes, math.max(supBar, xZoneMin), xR, math.max(supLevel + supZone, nz(supM.zoneFar, supLevel)), supLevel, C_NEUT, "SUPPORT AREA — not a buy", size.tiny, 93, 1)
+        else
+            bool   isB  = setDir == 1
+            bool   pre  = not setRtc
+            bool   hitV = pre and (setHit or v4LiveTouch)
+            string zst  = setRtc ? (v4Go ? " — CONFIRMED" : " — " + f_v4Tag()) : hitV ? " — ZONE HIT: WAIT FOR 5M CLOSE" : setMoved ? " — ACTIVE: wait for retest" : " — waiting for move-away"
+            string zTxt = v4Side + " RETEST ZONE  " + f_fmt(setZoneBot) + " – " + f_fmt(setZoneTop) + zst
+            int    bgT  = setRtc ? (v4Go ? 72 : 90) : hitV ? 78 : setMoved ? 84 : 92
+            array.push(gBoxes, box.new(setConfBar, setZoneTop, xR, setZoneBot, xloc = xloc.bar_index, border_color = hitV ? C_WARN : color.new(v4Col, setMoved or setRtc ? 0 : 50),
+                 border_width = hitV or v4Go ? 2 : 1, bgcolor = color.new(v4Col, bgT), text = zTxt, text_size = sz,
+                 text_color = hitV ? C_WARN : color.new(v4Col, 0), text_halign = text.align_left, text_valign = text.align_center))
+            // the breakout trigger: LOCKED at the breakout, drawn dashed; labelled only before confirmation
+            f_hline(gLines, gLabels, setConfBar, xR, setTrig, color.new(v4Col, 35), 1, line.style_dashed, "", label.style_label_left, sz)
+            if pre
+                f_lq(lqY, lqT, lqC, setTrig, "BREAKOUT TRIGGER 🔒 " + f_fmt(setTrig) + "  (broken — NOT an entry)", color.new(v4Col, 20))
+            if pre and not setMoved and not na(v4Away)
+                f_hline(gLines, gLabels, setConfBar, xR, v4Away, color.new(C_NEUT, 45), 1, line.style_dotted, "", label.style_label_left, sz)
+                f_lq(lqY, lqT, lqC, v4Away, "MOVE-AWAY " + f_fmt(v4Away) + "  (must reach before a retest counts)", C_NEUT)
+            if na(setInv)
+                f_lq(lqY, lqT, lqC, isB ? setZoneBot : setZoneTop, "NO VALID STRUCTURAL STOP — NO TRADE", C_WARN)
+            else if setRtc or iPotential
+                f_hline(gLines, gLabels, setConfBar, xR, setInv, color.new(C_TXT, pre ? 50 : 10), pre ? 1 : 2, pre ? line.style_dotted : line.style_solid, "", label.style_label_left, sz)
+                f_lq(lqY, lqT, lqC, setInv, (pre ? "POTENTIAL SL " : "SL ") + f_fmt(setInv), color.new(C_TXT, pre ? 30 : 0))
+            if setRtc or iPotential
+                if na(setTp1)
+                    f_lq(lqY, lqT, lqC, isB ? setZoneTop : setZoneBot, "NO VALID TARGET — NO TRADE", C_WARN)
+                f_hline(gLines, gLabels, setConfBar, xR, setTp1, color.new(v4Col, pre ? 45 : 0), pre ? 1 : 2, pre ? line.style_dotted : line.style_solid, "", label.style_label_left, sz)
+                f_lq(lqY, lqT, lqC, setTp1, (pre ? "POTENTIAL TP1 " : "TP1 ") + f_fmt(setTp1) + (na(v4R1) ? "" : "  (" + f_rrTxt(v4R1) + ")") + (setTp1Proj ? "  projected" : "") + (v4Tp1 ? "  ✓ REACHED" : ""), color.new(v4Col, pre ? 25 : 0))
+                f_hline(gLines, gLabels, setConfBar, xR, setTp2, color.new(v4Col, pre ? 55 : 25), 1, pre ? line.style_dotted : line.style_solid, "", label.style_label_left, sz)
+                f_lq(lqY, lqT, lqC, setTp2, (pre ? "POTENTIAL TP2 " : "TP2 ") + f_fmt(setTp2) + (na(v4R2) ? "" : "  (" + f_rrTxt(v4R2) + ")") + (setTp2Proj ? "  projected" : ""), color.new(v4Col, pre ? 35 : 10))
+            if setRtc and not na(v4Entry)
+                f_hline(gLines, gLabels, nz(setRtcBar, setConfBar), xR, v4Entry, color.white, 2, line.style_solid, "", label.style_label_left, sz)
+                f_lq(lqY, lqT, lqC, v4Entry, na(v4Exec) ? "ENTRY REF " + f_fmt(v4Entry) + "  (confirmation close — fill = NEXT 5M OPEN)" : "ENTRY " + f_fmt(v4Entry) + "  (5M open after confirmation)", color.white)
+        f_lplace(gLabels, lqY, lqT, lqC, xR, 0.25 * nz(atr, 1.0), sz)
+    // confirmation candle of the active, valid signal (both modes)
+    if iShowMarker and v4Valid and not na(setRtcBar)
+        bool mB = setDir == 1
+        array.push(gLabels, label.new(setRtcBar, setRtcClose, mB ? "BUY ✓" : "SELL ✓", xloc = xloc.bar_index, yloc = mB ? yloc.belowbar : yloc.abovebar,
+             color = mB ? C_BULL : C_BEAR, style = mB ? label.style_label_up : label.style_label_down, textcolor = color.white, size = size.tiny))
+    // on-chart status tag above the last candle (one short line)
+    if iStatusTag
+        [hdT, stT, acT, hcT, accT, wT] = f_v4Status()
+        array.push(gLabels, label.new(bar_index + 1, high + 0.6 * nz(atr, 0), f_v4Tag(), xloc = xloc.bar_index, yloc = yloc.price,
+             color = wT ? C_WARN : setDir == 0 ? color.new(C_HDR, 0) : v4Col, style = label.style_label_down,
+             textcolor = wT ? color.black : color.white, size = sz))
+//@@V312 1590-1625
+
+// =====================================================================================
+// [v4] CURRENT ACTION PANEL (first thing to read)
+// =====================================================================================
+//@@V312 1630-1655
+
+f_psz() =>
+    iPanelSize == "small" ? size.small : iPanelSize == "large" ? size.large : size.normal
+f_psz2() =>
+    iPanelSize == "large" ? size.normal : size.small
+f_pszH() =>
+    iPanelSize == "small" ? size.normal : iPanelSize == "large" ? size.huge : size.large
+
+var table v4T = table.new(f_pos(iPanelPos), 2, 28, bgcolor = color.new(C_BG, 4), frame_color = color.new(C_NEUT, 50), frame_width = 1,
+     border_color = color.new(C_NEUT, 88), border_width = 1)
+
+f_v4kv(int r, string k, string v, color vc) =>
+    table.cell(v4T, 0, r, k, text_color = C_NEUT, text_size = f_psz2(), text_halign = text.align_left)
+    table.cell(v4T, 1, r, v, text_color = vc, text_size = f_psz2(), text_halign = text.align_left)
+    r + 1
+
+f_v4wide(int r, string t, color fg, color bg, string sz) =>
+    table.cell(v4T, 0, r, t, text_color = fg, bgcolor = bg, text_size = sz, text_halign = text.align_center)
+    table.merge_cells(v4T, 0, r, 1, r)
+    r + 1
+
+if barstate.islast and iPanel
+    table.clear(v4T, 0, 0, 1, 27)
+    [hd, st, ac, hc, acc, warn] = f_v4Status()
+    int r = 0
+    table.cell(v4T, 0, r, "XAUUSD 5M  ·  v4 LIVE", text_color = C_TXT, text_size = f_psz2(), text_halign = text.align_left)
+    table.cell(v4T, 1, r, "PRICE  " + f_fmt(close), text_color = color.white, text_size = f_psz2(), text_halign = text.align_right)
+    r += 1
+    if touchEntry
+        r := f_v4wide(r, "⚠ TOUCH ENTRY — REJECTED IN RESEARCH (not the default)", color.black, C_WARN, f_psz2())
+    r := f_v4wide(r, hd, color.white, hc, f_pszH())
+    r := f_v4wide(r, st, C_TXT, color.new(C_BG, 0), f_psz2())
+    r := f_v4wide(r, ac, warn ? color.black : color.white, acc, f_psz())
+    if setDir == 0
+        string bT = na(curBuyTrig) ? "N/A — waiting for a swing high" : f_fmt(curBuyTrig) + (close > curBuyTrig ? "   price above — needs a fresh 5M close cross" : "   +" + f_fmt(curBuyTrig - close))
+        string sT = na(curSellTrig) ? "N/A — waiting for a swing low" : f_fmt(curSellTrig) + (close < curSellTrig ? "   price below — needs a fresh 5M close cross" : "   −" + f_fmt(close - curSellTrig))
+        r := f_v4kv(r, "BUY WATCH (break above)", bT, C_BULL)
+        r := f_v4kv(r, "SELL WATCH (break below)", sT, C_BEAR)
+        r := f_v4kv(r, "TRIGGERS", "🔒 locked — BUY " + (na(resLockBar) ? "—" : str.tostring(bar_index - resLockBar) + " bars") + "  ·  SELL " + (na(supLockBar) ? "—" : str.tostring(bar_index - supLockBar) + " bars"), C_NEUT)
+        r := f_v4wide(r, "A trigger break is NOT an entry — it only starts a setup.", C_NEUT, color.new(C_BG, 0), size.tiny)
+    else
+        bool pre = not setRtc
+        string pf = pre ? "POTENTIAL " : ""
+        r := f_v4kv(r, "BREAKOUT TRIGGER", f_fmt(setTrig) + "  🔒 locked · broken " + str.tostring(bar_index - setConfBar) + " bars ago", color.new(v4Col, 25))
+        r := f_v4kv(r, v4Side + " RETEST ZONE", f_fmt(setZoneBot) + " – " + f_fmt(setZoneTop), v4Col)
+        if pre
+            r := f_v4kv(r, "POTENTIAL ENTRY", "≈ " + f_fmt(v4Pot) + "  (zone middle — estimate)", C_TXT)
+        else
+            r := f_v4kv(r, "ENTRY", na(v4Exec) ? "NEXT 5M OPEN / LIVE MARKET" : f_fmt(v4Exec) + "  (5M open after confirmation)", color.white)
+            r := f_v4kv(r, "CONFIRMATION CLOSE", f_fmt(setRtcClose), C_NEUT)
+        r := f_v4kv(r, pf + "SL", na(setInv) ? "N/A — NO VALID STRUCTURAL STOP" : f_fmt(setInv), na(setInv) ? C_WARN : C_TXT)
+        r := f_v4kv(r, pf + "TP1", na(setTp1) ? "N/A — NO VALID TARGET" : f_fmt(setTp1) + (setTp1Proj ? "  (projected)" : "") + (v4Tp1 ? "  ✓ REACHED" : ""), na(setTp1) ? C_WARN : v4Col)
+        r := f_v4kv(r, pf + "TP2", na(setTp2) ? "—" : f_fmt(setTp2) + (setTp2Proj ? "  (projected)" : ""), v4Col)
+        bool lowR = not na(v4R1) and v4R1 < iLowRR
+        r := f_v4kv(r, pf + "R", "TP1 " + f_rrTxt(v4R1) + "   ·   TP2 " + f_rrTxt(v4R2) + (lowR ? "   LOW R" : ""), lowR ? C_WARN : C_TXT)
+        if pre
+            int ageB = bar_index - setConfBar
+            r := f_v4kv(r, "SETUP AGE", str.tostring(ageB) + " bars since breakout · expires in " + str.tostring(math.max(iExpiry - ageB, 0)) + " bars", C_NEUT)
+        else
+            r := f_v4kv(r, "SIGNAL AGE", str.tostring(nz(uiAge)) + (nz(uiAge) == 1 ? " bar" : " bars") + (na(v4Prog) ? "" : "   ·   " + str.tostring(v4Prog, "0") + "% of the way to TP1"), v4Old or v4Chase ? C_WARN : C_TXT)
+            if not tradePlanValid and not na(uiHeldBars)
+                r := f_v4kv(r, "ENGINE HOLD", uiHeldTxt, C_WARN)
+        if iRiskPnl
+            float rsk = iAcct * iRiskPct / 100
+            float sdv = na(v4Ref) or na(setInv) ? na : math.abs(v4Ref - setInv)
+            r := f_v4kv(r, "RISK (MANUAL)", "$" + str.tostring(iAcct, "0") + " × " + str.tostring(iRiskPct, "0.0#") + "% = $" + str.tostring(rsk, "0"), C_NEUT)
+            r := f_v4kv(r, "STOP DISTANCE", na(sdv) ? "N/A" : f_fmt(sdv) + " + spread " + f_fmt(iSpread), C_NEUT)
+            string lotT = na(sdv) ? "N/A" : iManLot > 0 ? str.tostring(iManLot, "0.00") + " lot → risk ≈ $" + str.tostring(iManLot * iContract * (sdv + iSpread), "0") : f_lotTxt(rsk, sdv + iSpread)
+            r := f_v4kv(r, "EST. LOT", lotT + "  (" + str.tostring(iContract, "0") + " oz/lot, step " + str.tostring(iLotStep, "0.00") + ", rounded down)", C_NEUT)
+            r := f_v4wide(r, "MANUAL ESTIMATE — NOT BROKER DATA", C_WARN, color.new(C_BG, 0), size.tiny)
+    if iCtxRow
+        r := f_v4kv(r, "CONTEXT", v4CtxTxt, C_NEUT)
+    r := f_v4wide(r, "Research status: signal profitability not validated.", color.new(C_NEUT, 30), color.new(C_BG, 0), size.tiny)
+
+// ── AUDIT / DEBUG: the full v3.1.2 technical dashboard (unchanged content) ──
+//@@V312 1723-1914
+
+// =====================================================================================
+// [v4] ALERTS — one-time transitions only (each condition is true on ONE completed bar)
+// Human-readable alert() messages carry the full plan; alertcondition() entries are for users who
+// prefer one alert per event. Analysis only: no order, no broker connection.
+// =====================================================================================
+plot(v4R1c, "R TP1 (from confirmation close)", display = display.data_window, editable = false)
+plot(v4R2c, "R TP2 (from confirmation close)", display = display.data_window, editable = false)
+plot(v4Exec, "Entry reference (next 5M open)", display = display.data_window, editable = false)
+
+bool v4EvTp1   = barstate.isconfirmed and v4Valid and uiTp1Hit and not uiTp1Hit[1]
+bool v4EvFinal = barstate.isconfirmed and nz(prevSetDir) != 0 and setDir == 0 and str.contains(lastEvent, "FINAL TARGET REACHED")
+bool v4EvStale = barstate.isconfirmed and ((v4Old and not v4Old[1]) or (v4Chase and not v4Chase[1]))
+
+alertcondition(evBuyArmed,  "BUY WATCH",  'BUY WATCH — {{ticker}} 5M\nPrice is near the BUY breakout trigger {{plot("BUY Trigger")}}.\nNOT an entry: a 5M close above it only starts a setup.')
+alertcondition(evSellArmed, "SELL WATCH", 'SELL WATCH — {{ticker}} 5M\nPrice is near the SELL breakout trigger {{plot("SELL Trigger")}}.\nNOT an entry: a 5M close below it only starts a setup.')
+alertcondition(evBuyConf,   "BUY BREAKOUT CONFIRMED",  'BUY BREAKOUT CONFIRMED — {{ticker}} 5M\nDO NOT ENTER YET. Wait for move-away, then a retest of {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}.')
+alertcondition(evSellConf,  "SELL BREAKOUT CONFIRMED", 'SELL BREAKOUT CONFIRMED — {{ticker}} 5M\nDO NOT ENTER YET. Wait for move-away, then a retest of {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}.')
+alertcondition(evBuyMoved,  "BUY RETEST ZONE ACTIVE",  'BUY RETEST ZONE ACTIVE — {{ticker}} 5M\nZone {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}. Wait for a touch + 5M close. Not an entry yet.')
+alertcondition(evSellMoved, "SELL RETEST ZONE ACTIVE", 'SELL RETEST ZONE ACTIVE — {{ticker}} 5M\nZone {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}. Wait for a touch + 5M close. Not an entry yet.')
+alertcondition(evBuyHit and not evBuyRtc,   "BUY ZONE HIT — WAIT FOR 5M CLOSE",  'BUY ZONE HIT — WAIT FOR 5M CLOSE — {{ticker}} 5M\nZone {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}. The 5M close has NOT confirmed. NOT CONFIRMED YET.')
+alertcondition(evSellHit and not evSellRtc, "SELL ZONE HIT — WAIT FOR 5M CLOSE", 'SELL ZONE HIT — WAIT FOR 5M CLOSE — {{ticker}} 5M\nZone {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}. The 5M close has NOT confirmed. NOT CONFIRMED YET.')
+alertcondition(evBuyRtcPlan,  "BUY CONFIRMED",  'BUY CONFIRMED — {{ticker}} 5M\nEntry: next 5M open (confirmation close {{plot("Retest Close")}})\nZone: {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}\nSL: {{plot("Invalidation")}}\nTP1: {{plot("TP1")}}\nTP2: {{plot("TP2")}}\nTP1 R: 1:{{plot("R TP1 (from confirmation close)")}}\nSignal age: 0\nMode: 5M CLOSE REJECTION\nAnalysis only — no order placed.')
+alertcondition(evSellRtcPlan, "SELL CONFIRMED", 'SELL CONFIRMED — {{ticker}} 5M\nEntry: next 5M open (confirmation close {{plot("Retest Close")}})\nZone: {{plot("Entry Zone Bottom")}}–{{plot("Entry Zone Top")}}\nSL: {{plot("Invalidation")}}\nTP1: {{plot("TP1")}}\nTP2: {{plot("TP2")}}\nTP1 R: 1:{{plot("R TP1 (from confirmation close)")}}\nSignal age: 0\nMode: 5M CLOSE REJECTION\nAnalysis only — no order placed.')
+alertcondition(evBuyRtcNoPlan or evSellRtcNoPlan, "NO TRADE — RETEST WITHOUT A VALID PLAN", 'NO TRADE — {{ticker}} 5M\nRetest confirmed but there is no valid structural stop or target. Not an entry.')
+alertcondition(evBuyInv or evSellInv, "SETUP INVALIDATED", 'SETUP INVALIDATED — {{ticker}} 5M\nThe setup is cleared. Do not enter. Back to WAIT.')
+alertcondition(evExpired, "SETUP EXPIRED", 'SETUP EXPIRED — {{ticker}} 5M\nNo retest confirmation in time. Back to WAIT.')
+alertcondition(evBuyNotChased or evSellNotChased, "MISSED — TARGET REACHED WITHOUT RETEST", 'MISSED — DO NOT CHASE — {{ticker}} 5M\nPrice reached the target without the retest. No entry.')
+alertcondition(v4EvTp1, "TP1 REACHED", 'TP1 REACHED — {{ticker}} 5M\nTP1 {{plot("TP1")}} was reached. DO NOT CHASE a new entry on this signal.')
+alertcondition(v4EvFinal, "FINAL TARGET REACHED", 'FINAL TARGET REACHED — {{ticker}} 5M\nThe setup is complete. Back to WAIT.')
+alertcondition(v4EvStale, "DO NOT CHASE / SIGNAL STALE", 'DO NOT CHASE — {{ticker}} 5M\nThe confirmed signal is old or price has moved too far toward TP1.')
+
+f_jn(float x) =>
+    na(x) ? "null" : str.tostring(x, "0.00")
+
+f_json(string ev, string dir, float trg, float zt, float zb, float cc, float sl, float t1, float t2, float r1, float r2) =>
+    '{"symbol":"' + syminfo.ticker + '","timeframe":"' + timeframe.period + '","direction":"' + dir + '","event":"' + ev +
+     '","trigger":' + f_jn(trg) + ',"zone_top":' + f_jn(zt) + ',"zone_bottom":' + f_jn(zb) + ',"confirmation_close":' + f_jn(cc) +
+     ',"entry_reference":"next_5m_open","stop":' + f_jn(sl) + ',"tp1":' + f_jn(t1) + ',"tp2":' + f_jn(t2) + ',"rr1":' + f_jn(r1) + ',"rr2":' + f_jn(r2) +
+     ',"signal_age":' + (na(uiAge) ? "null" : str.tostring(uiAge)) + ',"mode":"' + (touchEntry ? "TOUCH" : "CLOSE_REJECTION") + '","note":"analysis only - no order"}'
+
+f_zoneTxt(float zb, float zt) =>
+    "Zone: " + f_fmt(zb) + "–" + f_fmt(zt)
+
+f_planTxt() =>
+    f_zoneTxt(setZoneBot, setZoneTop) + "\nSL: " + (na(setInv) ? "N/A — no valid structural stop" : f_fmt(setInv)) + "\nTP1: " + (na(setTp1) ? "N/A" : f_fmt(setTp1)) + "\nTP2: " + (na(setTp2) ? "N/A" : f_fmt(setTp2))
+
+
+f_add(string m, string a) =>
+    m == "" ? a : m + "\n\n" + a
+
+// realtime: price has entered the retest zone on the live candle (before the 5M close) — once per bar
+if v4LiveTouch and (iAlertLive or iJson)
+    if iAlertLive
+        alert(v4Side + " ZONE HIT — WAIT FOR 5M CLOSE — " + syminfo.ticker + " 5M\n" + f_zoneTxt(setZoneBot, setZoneTop) + "\nCurrent price: " + f_fmt(close) +
+             "\nNOT CONFIRMED YET — wait for the completed 5M rejection close.\nAnalysis only — no order placed.", alert.freq_once_per_bar)
+    if iJson
+        alert(f_json("ZONE_HIT_LIVE", v4Side, setTrig, setZoneTop, setZoneBot, na, setInv, setTp1, setTp2, v4R1, v4R2), alert.freq_once_per_bar)
+
+// completed bar: every event of this bar in ONE message (the most important event is assigned last = the JSON event)
+if barstate.isconfirmed and (iAlertFn or iJson)
+    string tk  = syminfo.ticker + " 5M"
+    string msg = ""
+    string ev  = ""
+    string dir = v4Side
+    if evBuyArmed
+        msg := f_add(msg, "BUY WATCH — " + tk + "\nBreakout above " + f_fmt(curBuyTrig) + " required. NOT an entry.")
+        ev := "BUY_WATCH"
+        dir := "BUY"
+    if evSellArmed
+        msg := f_add(msg, "SELL WATCH — " + tk + "\nBreakout below " + f_fmt(curSellTrig) + " required. NOT an entry.")
+        ev := "SELL_WATCH"
+        dir := "SELL"
+    if evBuyConf or evSellConf
+        msg := f_add(msg, v4Side + " BREAKOUT CONFIRMED — " + tk + "\nDO NOT ENTER YET — wait for move-away and a retest.\n" + f_planTxt())
+        ev := "BREAKOUT_CONFIRMED"
+        dir := v4Side
+    if evBuyMoved or evSellMoved
+        msg := f_add(msg, v4Side + " RETEST ZONE ACTIVE — " + tk + "\n" + f_zoneTxt(setZoneBot, setZoneTop) + "\nWait for a zone touch + 5M close. Not an entry yet.")
+        ev := "RETEST_ZONE_ACTIVE"
+        dir := v4Side
+    if v4EvStale
+        msg := f_add(msg, v4Side + " — DO NOT CHASE / SIGNAL STALE — " + tk + "\n" + (v4Old ? "The signal is " + str.tostring(nz(uiAge)) + " bars old." : "Price has moved too far toward TP1."))
+        ev := "DO_NOT_CHASE"
+        dir := v4Side
+    if v4EvTp1
+        msg := f_add(msg, v4Side + " TP1 REACHED — " + tk + "\nTP1 " + f_fmt(setTp1) + " reached. DO NOT CHASE this signal.")
+        ev := "TP1_REACHED"
+        dir := v4Side
+    if v4EvFinal
+        msg := f_add(msg, "FINAL TARGET REACHED — " + tk + "\nThe setup is complete. Back to WAIT.")
+        ev := "FINAL_TARGET"
+        dir := nz(prevSetDir) == 1 ? "BUY" : "SELL"
+    if evExpired
+        msg := f_add(msg, "SETUP EXPIRED — " + tk + "\nNo retest confirmation in time. Back to WAIT.")
+        ev := "EXPIRED"
+        dir := nz(prevSetDir) == 1 ? "BUY" : "SELL"
+    if evBuyNotChased or evSellNotChased
+        msg := f_add(msg, (evBuyNotChased ? "BUY" : "SELL") + " MISSED — DO NOT CHASE — " + tk + "\nPrice reached the target without the retest. No entry.")
+        ev := "MISSED"
+        dir := evBuyNotChased ? "BUY" : "SELL"
+    if (evBuyHit and not evBuyRtc) or (evSellHit and not evSellRtc)
+        msg := f_add(msg, v4Side + " ZONE HIT — WAIT FOR 5M CLOSE — " + tk + "\n" + f_zoneTxt(setZoneBot, setZoneTop) + "\nCurrent price: " + f_fmt(close) + "\nThis 5M close did NOT confirm. NOT CONFIRMED YET.")
+        ev := "ZONE_HIT"
+        dir := v4Side
+    if evBuyRtcNoPlan or evSellRtcNoPlan
+        msg := f_add(msg, v4Side + " — NO TRADE — " + tk + "\nRetest confirmed but " + planGap + ". Not an entry.")
+        ev := "NO_TRADE"
+        dir := v4Side
+    if evBuyInv or evSellInv
+        msg := f_add(msg, (evBuyInv ? "BUY" : "SELL") + " SETUP INVALIDATED — " + tk + "\n" + f_zoneTxt(setZoneBot[1], setZoneTop[1]) + "\nDo not enter. Back to WAIT.")
+        ev := "INVALIDATED"
+        dir := evBuyInv ? "BUY" : "SELL"
+    if evBuyRtcPlan or evSellRtcPlan
+        msg := f_add(msg, v4Side + " CONFIRMED — " + tk + "\nEntry reference: NEXT 5M OPEN (confirmation close " + f_fmt(setRtcClose) + ")\n" + f_planTxt() +
+             "\nTP1 R:R: " + f_rrTxt(v4R1c) + "   TP2 R:R: " + f_rrTxt(v4R2c) + "\nSignal age: 0\nMode: " + (touchEntry ? "TOUCH ENTRY (rejected in research)" : "5M CLOSE REJECTION"))
+        ev := "CONFIRMED"
+        dir := v4Side
+    if msg != ""
+        if iAlertFn
+            alert(msg + "\n\nAnalysis only — no order placed.", alert.freq_once_per_bar_close)
+        if iJson
+            alert(f_json(ev, dir, setTrig, setZoneTop, setZoneBot, setRtcClose, setInv, setTp1, setTp2, v4R1c, v4R2c), alert.freq_once_per_bar_close)

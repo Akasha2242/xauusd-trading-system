@@ -1,0 +1,11 @@
+........................................................................ [ 55%]
+..........................................................               [100%]
+130 passed in 11.57s
+tests/test_v4_live_parity.py::test_v312_unchanged_and_v4_is_crlf PASSED  [ 14%]
+tests/test_v4_live_parity.py::test_engine_blocks_verbatim_and_in_order PASSED [ 28%]
+tests/test_v4_live_parity.py::test_engine_inputs_identical_except_group PASSED [ 42%]
+tests/test_v4_live_parity.py::test_display_layer_is_read_only PASSED     [ 57%]
+tests/test_v4_live_parity.py::test_engine_events_only_assigned_by_the_engine PASSED [ 71%]
+tests/test_v4_live_parity.py::test_retained_display_blocks_and_channel_unchanged PASSED [ 85%]
+tests/test_v4_live_parity.py::test_live_ui_contract PASSED               [100%]
+============================== 7 passed in 0.16s ==============================
