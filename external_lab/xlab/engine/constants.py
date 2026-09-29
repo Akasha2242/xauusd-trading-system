@@ -20,6 +20,8 @@ ST_SELL_RTC = 15
 
 # Modes
 M_CTRL = 0
+M_A = 1       # PHASE2 first-wave A (level memory) — secondary parity diagnostics only
+M_E = 5       # PHASE2 first-wave E (clustered zones) — secondary parity diagnostics only
 M_AE = 6
 
 # Structure codes (f_classify)

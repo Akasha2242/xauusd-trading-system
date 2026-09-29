@@ -1,0 +1,19 @@
+{
+ "M5": {
+  "files": 81,
+  "rows": 478282,
+  "combined_sha256": "dc39cbded1948a5c1125727e7c5b67cb253e55663719641c1af7b3448e992017",
+  "non_final_files": [
+   "XAU_USD/M5/2026-09.parquet"
+  ]
+ },
+ "M1": {
+  "files": 81,
+  "rows": 2380007,
+  "combined_sha256": "47fdd8812a0d59283875bf07234ca84688ca98e23af4688b77a87f434ba46366",
+  "non_final_files": [
+   "XAU_USD/M1/2026-09.parquet"
+  ]
+ },
+ "note": "combined_sha256 = sha256 over the sorted lines '<file>:<file sha256>' of data_manifest.json; raw parquet files are gitignored (vendor data)."
+}

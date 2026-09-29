@@ -151,6 +151,20 @@ def confirm_oos(d: Decision, m_oos: Metrics, p_oos: Paired):
     return d
 
 
+def absolute_checks(m: Metrics) -> dict:
+    """The absolute research/23 §6 conditions applied to ONE segment alone (DEV or VAL). Descriptive:
+    reported so DEV and VAL can be read independently; the registered decision is evaluate_candidate /
+    evaluate_b0, whose DEV-and-VAL clauses (rules 2 and 4) are checked per segment there."""
+    n = max(m.n, 1)
+    return {"trades": m.n, "net_exp >= 0": ge(m.net_exp, 0), "net_exp >= +0.05": ge(m.net_exp, 0.05),
+            "net PF >= 1.10": ge(m.net_pf, 1.10), "gross_exp > 0": ge(m.gross_exp, 1e-12),
+            "gross >= 2 x cost": _ok(m.gross_exp) and _ok(m.avg_cost) and m.gross_exp >= 2 * m.avg_cost,
+            "cost stress (0.75 >= 0, 1.00+0.10 >= -0.02, BE >= 0.80)": ge(m.net_075, 0) and ge(m.net_100_010, -0.02) and ge(m.breakeven_spread, 0.80),
+            "total net >= 2 x DD": m.total_net >= 2 * m.max_dd,
+            "halves >= 0": m.half1_sum >= 0 and m.half2_sum >= 0, "exp w/o best 5 >= 0": ge(m.exp_wo_best5, 0),
+            "sides >= -0.05 and >= 30 %": ge(m.buy_exp, -0.05) and ge(m.sell_exp, -0.05) and m.buy_n >= 0.3 * n and m.sell_n >= 0.3 * n}
+
+
 def evaluate_b0(m_dev: Metrics, m_val: Metrics, m_dv: Metrics, b_dv_recs) -> Decision:
     """B0 has no registered pass/fail (research/30 §1). Its status as a stand-alone strategy is read
     from the ABSOLUTE rules of research/23 §6 (1, 2, 3, 5, 6, 7b, 8a, 9a, 10 side-level, 11) and the

@@ -1,0 +1,1300 @@
+{
+ "files": {
+  "XAU_USD/M1/2020-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:11Z",
+   "final": true,
+   "first": 1577919600000,
+   "last": 1580507940000,
+   "rows": 29402,
+   "sha256": "aba90c3e643fd36de44f5053eebd8d357e20b0bdf27ba65334375367f8170144"
+  },
+  "XAU_USD/M1/2020-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:15Z",
+   "final": true,
+   "first": 1580684400000,
+   "last": 1582927140000,
+   "rows": 27068,
+   "sha256": "2a41755c4f63203a7dfb41bb2aba1f780110a5589a00099bda4e4e4fec869698"
+  },
+  "XAU_USD/M1/2020-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:19Z",
+   "final": true,
+   "first": 1583103600000,
+   "last": 1585699140000,
+   "rows": 30281,
+   "sha256": "ba83ae60b7c6c78785f7700c2e5bb54e7bd83f5dc65bdca8d6e1d8f795ad5c4e"
+  },
+  "XAU_USD/M1/2020-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:22Z",
+   "final": true,
+   "first": 1585699200000,
+   "last": 1588291140000,
+   "rows": 28619,
+   "sha256": "527c6f18224be4c9076bbf8039e6d2a77afc874d72c758ce6f73eff4627f0199"
+  },
+  "XAU_USD/M1/2020-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:25Z",
+   "final": true,
+   "first": 1588291200000,
+   "last": 1590969480000,
+   "rows": 28496,
+   "sha256": "6eb5930012cfae800ef8cfc32d020d3db82b13f883c830175423cac6f80d7a18"
+  },
+  "XAU_USD/M1/2020-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:29Z",
+   "final": true,
+   "first": 1590969600000,
+   "last": 1593561540000,
+   "rows": 30142,
+   "sha256": "9a888bd73f4dbea62822afa8abacadd44df4f810cfc08568a089771a7a8fe044"
+  },
+  "XAU_USD/M1/2020-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:32Z",
+   "final": true,
+   "first": 1593561600000,
+   "last": 1596229140000,
+   "rows": 31023,
+   "sha256": "00ed746ed675d93cd0d9448a59ffab3b7b502664277808ae3687aa7d9b06c2ed"
+  },
+  "XAU_USD/M1/2020-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:35Z",
+   "final": true,
+   "first": 1596405600000,
+   "last": 1598918340000,
+   "rows": 29084,
+   "sha256": "ee0a925f4f6a5df47d1412ba06e4e49ede3bf7c4d5bdc36e302ee8d239ac2a19"
+  },
+  "XAU_USD/M1/2020-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:39Z",
+   "final": true,
+   "first": 1598918400000,
+   "last": 1601510340000,
+   "rows": 30044,
+   "sha256": "2c9412e123f5aeb263cb97e396a620381667c3a1298b0fa7cb93560d145980d6"
+  },
+  "XAU_USD/M1/2020-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:42Z",
+   "final": true,
+   "first": 1601510400000,
+   "last": 1604091540000,
+   "rows": 30121,
+   "sha256": "fd6a34754505df723fcb461f22a6493f0b7a1d90d83f3fcb6d6952cc9049fb37"
+  },
+  "XAU_USD/M1/2020-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:45Z",
+   "final": true,
+   "first": 1604271600000,
+   "last": 1606780740000,
+   "rows": 28556,
+   "sha256": "49fec3e1989b209aa56b3ae3dfb0690716a965447deff8304a83ecf00a18aeb6"
+  },
+  "XAU_USD/M1/2020-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:48Z",
+   "final": true,
+   "first": 1606780800000,
+   "last": 1609451940000,
+   "rows": 30005,
+   "sha256": "29181e4b5f26701b4d4e43e02b6f79d33b241e7127ace546a455dd3ba49ea6fe"
+  },
+  "XAU_USD/M1/2021-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:51Z",
+   "final": true,
+   "first": 1609714800000,
+   "last": 1612137540000,
+   "rows": 27398,
+   "sha256": "d401878826cced1a3bb6ab5a242fc181738af3e1a9504b6bf1a4574ac9d6d510"
+  },
+  "XAU_USD/M1/2021-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:54Z",
+   "final": true,
+   "first": 1612137600000,
+   "last": 1614556740000,
+   "rows": 27339,
+   "sha256": "a07029e337357db12e0a3589922b81ba06d53137e3383628f4fc9abd631e48c6"
+  },
+  "XAU_USD/M1/2021-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:57Z",
+   "final": true,
+   "first": 1614556800000,
+   "last": 1617235140000,
+   "rows": 31748,
+   "sha256": "2a9606361963ee1bcf90578e2f1473936093a6f29c3ec76f8cb4c1697bc61c0e"
+  },
+  "XAU_USD/M1/2021-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:01Z",
+   "final": true,
+   "first": 1617235200000,
+   "last": 1619816340000,
+   "rows": 28701,
+   "sha256": "b4a5eb42d4b1e5c87148a78652592fabfa13fab0a1597f94c849b24e30c112e8"
+  },
+  "XAU_USD/M1/2021-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:04Z",
+   "final": true,
+   "first": 1619992800000,
+   "last": 1622505540000,
+   "rows": 28690,
+   "sha256": "779223c6fb78f1b791438f5161ba3c6056072601b1c7c5a7f9bd427213e7aeb3"
+  },
+  "XAU_USD/M1/2021-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:07Z",
+   "final": true,
+   "first": 1622505600000,
+   "last": 1625097480000,
+   "rows": 30011,
+   "sha256": "549f6cfe0651783457e8a329b72aa6c843bda650fe36c94b24e20c7cbfbc8f1e"
+  },
+  "XAU_USD/M1/2021-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:10Z",
+   "final": true,
+   "first": 1625097600000,
+   "last": 1627678740000,
+   "rows": 29711,
+   "sha256": "6afb601b39af3e749fd32b2fdf3579c028eaecfc6e6d29ba982f6b92e6b55a30"
+  },
+  "XAU_USD/M1/2021-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:14Z",
+   "final": true,
+   "first": 1627855200000,
+   "last": 1630454340000,
+   "rows": 30057,
+   "sha256": "a92638bbc2bc57a1aea226c1b36f5d121d6bbd05cc2d904aa738b0cf048b267c"
+  },
+  "XAU_USD/M1/2021-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:17Z",
+   "final": true,
+   "first": 1630454400000,
+   "last": 1633046340000,
+   "rows": 29724,
+   "sha256": "306f5eec61d99091093842df0724ed6dcb0abea7e37ab70c9a40bd613056c48d"
+  },
+  "XAU_USD/M1/2021-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:19Z",
+   "final": true,
+   "first": 1633046400000,
+   "last": 1635724740000,
+   "rows": 28575,
+   "sha256": "065baac937e5be2155e533de03c3a8abfb9e1eeb2b60b19343065bf895783cf7"
+  },
+  "XAU_USD/M1/2021-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:23Z",
+   "final": true,
+   "first": 1635724800000,
+   "last": 1638316740000,
+   "rows": 29657,
+   "sha256": "c1655cc7fa39d7f3aaaca812e97351f918f6be06d363dada46aeb3c4352f137e"
+  },
+  "XAU_USD/M1/2021-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:27Z",
+   "final": true,
+   "first": 1638316800000,
+   "last": 1640987880000,
+   "rows": 29824,
+   "sha256": "ed1c715ef76a7925b38c9c468aa6be308310f2cb9c7ea87a962f3031105b3d3c"
+  },
+  "XAU_USD/M1/2022-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:29Z",
+   "final": true,
+   "first": 1641164580000,
+   "last": 1643673540000,
+   "rows": 28549,
+   "sha256": "58d8110bffd7fd13cbde6860ca92ea18c576b3947d357dd43991283fde8dce51"
+  },
+  "XAU_USD/M1/2022-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:32Z",
+   "final": true,
+   "first": 1643673600000,
+   "last": 1646092740000,
+   "rows": 27194,
+   "sha256": "50b2a803b9d7467136cb5d9f4a0c99321721691c5e378bc27cfc0bada8f2ad3a"
+  },
+  "XAU_USD/M1/2022-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:36Z",
+   "final": true,
+   "first": 1646092800000,
+   "last": 1648771140000,
+   "rows": 31702,
+   "sha256": "db1562b51defb8e62476ac985ab728d0c96898e24287ba6b48f77a37ba1eaa69"
+  },
+  "XAU_USD/M1/2022-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:39Z",
+   "final": true,
+   "first": 1648771200000,
+   "last": 1651265880000,
+   "rows": 27398,
+   "sha256": "6ee3f8aafb07fa6203e12145ce898f1d96ad780dab74b98695db64084a630fee"
+  },
+  "XAU_USD/M1/2022-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:41Z",
+   "final": true,
+   "first": 1651442580000,
+   "last": 1654041540000,
+   "rows": 29889,
+   "sha256": "3e175e7eb7c3a38f45243dfc872cec22a684e05cfae8189c9d5cd472b74e0018"
+  },
+  "XAU_USD/M1/2022-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:45Z",
+   "final": true,
+   "first": 1654041600000,
+   "last": 1656633540000,
+   "rows": 30084,
+   "sha256": "e200877aad9154270903aaa05aa4a1df5b4a3d12cb42f606d33e1363894d95c3"
+  },
+  "XAU_USD/M1/2022-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:48Z",
+   "final": true,
+   "first": 1656633600000,
+   "last": 1659311940000,
+   "rows": 28707,
+   "sha256": "fb9e18e917a967ea7094ec7e817b9ccc7da079747fa019659e0d27a72d725940"
+  },
+  "XAU_USD/M1/2022-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:51Z",
+   "final": true,
+   "first": 1659312000000,
+   "last": 1661990340000,
+   "rows": 31545,
+   "sha256": "6cf229366687c0f10e2da23f4890c12b61f7298c88ea49b2839d614e2a1361e6"
+  },
+  "XAU_USD/M1/2022-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:54Z",
+   "final": true,
+   "first": 1661990400000,
+   "last": 1664571480000,
+   "rows": 29979,
+   "sha256": "cf3b3137771a52240b56d163e7deff62f57b775eeddb85d17e35beb83f322ba0"
+  },
+  "XAU_USD/M1/2022-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:52:57Z",
+   "final": true,
+   "first": 1664748180000,
+   "last": 1667260740000,
+   "rows": 28974,
+   "sha256": "ddc43d76198f5ba06abe6ca2a26f375e0549d3cee81a7fed50cc84e45749162f"
+  },
+  "XAU_USD/M1/2022-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:00Z",
+   "final": true,
+   "first": 1667260800000,
+   "last": 1669852740000,
+   "rows": 29834,
+   "sha256": "81023910479c0a28c5bc0335c7c295ba87181a5bbcaafdff30d7a90d87237fd4"
+  },
+  "XAU_USD/M1/2022-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:03Z",
+   "final": true,
+   "first": 1669852800000,
+   "last": 1672437480000,
+   "rows": 28822,
+   "sha256": "3a89fdc49568b0f4bf44fc5ac065c6e3cd5664df194776c196aef92abb22dcea"
+  },
+  "XAU_USD/M1/2023-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:07Z",
+   "final": true,
+   "first": 1672700580000,
+   "last": 1675209540000,
+   "rows": 28786,
+   "sha256": "dbb5d225c99dbc6146f373f079937ce74fde42034caefa92f21acd12773a70d6"
+  },
+  "XAU_USD/M1/2023-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:10Z",
+   "final": true,
+   "first": 1675209600000,
+   "last": 1677628740000,
+   "rows": 27346,
+   "sha256": "f2604706ad15e2be485ebcb48f1082f95277612d96f27564cbdf2f206d042fa8"
+  },
+  "XAU_USD/M1/2023-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:13Z",
+   "final": true,
+   "first": 1677628800000,
+   "last": 1680296280000,
+   "rows": 31554,
+   "sha256": "e8b764adffa6730404358c89e5617927c19bb117944a5fa7353a82b9210bd9bd"
+  },
+  "XAU_USD/M1/2023-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:16Z",
+   "final": true,
+   "first": 1680472980000,
+   "last": 1682899140000,
+   "rows": 26233,
+   "sha256": "05f7b0b0617e431f05f8b0b5109bb6bfebb2ff40c5e593eb40d2187a78e71a02"
+  },
+  "XAU_USD/M1/2023-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:19Z",
+   "final": true,
+   "first": 1682899200000,
+   "last": 1685577540000,
+   "rows": 31458,
+   "sha256": "be908f440a4d4b99188278d895bf639bc45c6afd7fb0dbb94df95d0251ad85da"
+  },
+  "XAU_USD/M1/2023-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:22Z",
+   "final": true,
+   "first": 1685577600000,
+   "last": 1688158680000,
+   "rows": 29938,
+   "sha256": "1a27b8bf2c0dab3b94d58d2664062a38ea6d6e7d8440c51d85fb6297d660fd63"
+  },
+  "XAU_USD/M1/2023-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:25Z",
+   "final": true,
+   "first": 1688335380000,
+   "last": 1690847940000,
+   "rows": 28820,
+   "sha256": "59e2484a005eee4e69646a9a711d9344b4f92b9bcca47e549e4ad117464d1400"
+  },
+  "XAU_USD/M1/2023-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:28Z",
+   "final": true,
+   "first": 1690848000000,
+   "last": 1693526340000,
+   "rows": 31600,
+   "sha256": "631a8026499987a4955e19e0fb50a873b02944fb58cb7c222ba8085be944e550"
+  },
+  "XAU_USD/M1/2023-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:31Z",
+   "final": true,
+   "first": 1693526400000,
+   "last": 1696021080000,
+   "rows": 28590,
+   "sha256": "0a01039e6baa74933247bb743076aa76c742dd6adec9e1fa5c3e80185ceea39b"
+  },
+  "XAU_USD/M1/2023-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:35Z",
+   "final": true,
+   "first": 1696197780000,
+   "last": 1698796740000,
+   "rows": 30363,
+   "sha256": "b1973115467f22db1a68b6f0325ae6722d86971456f090c721b148e3c6ec9f76"
+  },
+  "XAU_USD/M1/2023-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:38Z",
+   "final": true,
+   "first": 1698796800000,
+   "last": 1701388740000,
+   "rows": 29833,
+   "sha256": "3ea17c519cd1806c1e0040f4330823ebb7194c0eafdf41226c016be47e6b82c0"
+  },
+  "XAU_USD/M1/2023-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:41Z",
+   "final": true,
+   "first": 1701388800000,
+   "last": 1703887080000,
+   "rows": 27441,
+   "sha256": "a30b2f37069f1ab011adbc96a687870604dd1ce039be92b3a4d8b27e110b965c"
+  },
+  "XAU_USD/M1/2024-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:44Z",
+   "final": true,
+   "first": 1704150180000,
+   "last": 1706745540000,
+   "rows": 30157,
+   "sha256": "fffca042c2b2fc23190eaf4da2c80b94549c8c30969633a1dede67b0f7e48b64"
+  },
+  "XAU_USD/M1/2024-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:47Z",
+   "final": true,
+   "first": 1706745600000,
+   "last": 1709251140000,
+   "rows": 28702,
+   "sha256": "687370b3ee4541a687bf868ef3a0970bee9cea4f22cf433208265f340abffb61"
+  },
+  "XAU_USD/M1/2024-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:49Z",
+   "final": true,
+   "first": 1709251200000,
+   "last": 1711929540000,
+   "rows": 27556,
+   "sha256": "86a9d874ec8f7c09e6e365bab2153548741b092551fda5e50df65090a2cde0f4"
+  },
+  "XAU_USD/M1/2024-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:53Z",
+   "final": true,
+   "first": 1711929600000,
+   "last": 1714521540000,
+   "rows": 30268,
+   "sha256": "68faf8e3252e54ad0270647b0ae6bcc190bee1bb28f4369af599ad032083cc79"
+  },
+  "XAU_USD/M1/2024-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:56Z",
+   "final": true,
+   "first": 1714521600000,
+   "last": 1717189140000,
+   "rows": 31375,
+   "sha256": "2a287bc02cc129ed4e59ed023eff52f2ba4a4ed7a55d80e3ebbf4e2cd0c85079"
+  },
+  "XAU_USD/M1/2024-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:53:59Z",
+   "final": true,
+   "first": 1717365840000,
+   "last": 1719791940000,
+   "rows": 27474,
+   "sha256": "c0f50f1905ef9ca246c21b464a6fc589e6d516220f44d97f2e1cad89ccf8fc1a"
+  },
+  "XAU_USD/M1/2024-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:03Z",
+   "final": true,
+   "first": 1719792000000,
+   "last": 1722470340000,
+   "rows": 31487,
+   "sha256": "132fd5043d4d50e18c70ad1f06b853867b91e8f4b207196426ed47964e2f25bd"
+  },
+  "XAU_USD/M1/2024-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:06Z",
+   "final": true,
+   "first": 1722470400000,
+   "last": 1725051540000,
+   "rows": 30153,
+   "sha256": "84932becc93b8da6bed48aa3aa5b741b4539c5af5497a148b71f9082b4288242"
+  },
+  "XAU_USD/M1/2024-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:10Z",
+   "final": true,
+   "first": 1725228240000,
+   "last": 1727740740000,
+   "rows": 28855,
+   "sha256": "e446f118880aea9ce65d5d91c0e29dc2d4ebaf2621ae695e7d8511b6cc3e564f"
+  },
+  "XAU_USD/M1/2024-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:13Z",
+   "final": true,
+   "first": 1727740800000,
+   "last": 1730419140000,
+   "rows": 31646,
+   "sha256": "2f2c4a8ce925e9bae099d3a5aeafb4687dc0737d903ee9c6f9e0b145905580af"
+  },
+  "XAU_USD/M1/2024-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:16Z",
+   "final": true,
+   "first": 1730419200000,
+   "last": 1732909440000,
+   "rows": 28493,
+   "sha256": "4522381e2f92305f599a131180cdf633c2860d0770ea29eeae1f560636cb482b"
+  },
+  "XAU_USD/M1/2024-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:19Z",
+   "final": true,
+   "first": 1733094240000,
+   "last": 1735682340000,
+   "rows": 28700,
+   "sha256": "de3f4d723cfaa0bc1f4147c159c1deab4b09ab2e077fc89fb863665c9134c6b5"
+  },
+  "XAU_USD/M1/2025-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:23Z",
+   "final": true,
+   "first": 1735772640000,
+   "last": 1738360740000,
+   "rows": 30121,
+   "sha256": "e5d9ef2b587555263ad1a03754b4f7f1dbe8f24d7ac99ad42410051ece7f039f"
+  },
+  "XAU_USD/M1/2025-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:26Z",
+   "final": true,
+   "first": 1738537440000,
+   "last": 1740779940000,
+   "rows": 27370,
+   "sha256": "8e84dd69a888886ecdd0ddff423da43807a8d390a9fcdcb1e5ffb87331290ab7"
+  },
+  "XAU_USD/M1/2025-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:29Z",
+   "final": true,
+   "first": 1740956640000,
+   "last": 1743465540000,
+   "rows": 29011,
+   "sha256": "72c0fad9f565daf0a73cff0283c07d33a38caee8ed85cb47cefdb3a7f9230c35"
+  },
+  "XAU_USD/M1/2025-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:31Z",
+   "final": true,
+   "first": 1743465600000,
+   "last": 1746057540000,
+   "rows": 28884,
+   "sha256": "87b08807cab07916984ee5eaf4a02e185de90ad53a97ae5305df9847dd8252c6"
+  },
+  "XAU_USD/M1/2025-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:35Z",
+   "final": true,
+   "first": 1746057600000,
+   "last": 1748638740000,
+   "rows": 30005,
+   "sha256": "721399d5f09688ef9616d96999340df99b0494514d57e30172394e4e261acad8"
+  },
+  "XAU_USD/M1/2025-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:38Z",
+   "final": true,
+   "first": 1748815440000,
+   "last": 1751327940000,
+   "rows": 28862,
+   "sha256": "8346a4feed2b8905abf842590303ace95dc64c773f75a513053967c74a8c8a2c"
+  },
+  "XAU_USD/M1/2025-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:42Z",
+   "final": true,
+   "first": 1751328000000,
+   "last": 1754006340000,
+   "rows": 31405,
+   "sha256": "cab1a51f44bf741e17f289225f209613eaa3f31724891a612b8287e82d6b0d6b"
+  },
+  "XAU_USD/M1/2025-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:45Z",
+   "final": true,
+   "first": 1754006400000,
+   "last": 1756684740000,
+   "rows": 28894,
+   "sha256": "06a68b53100ce4d3d720bdd4ca6e97a47ec6b1f206ac355f88e6586d2623f5cb"
+  },
+  "XAU_USD/M1/2025-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:48Z",
+   "final": true,
+   "first": 1756684800000,
+   "last": 1759276740000,
+   "rows": 30122,
+   "sha256": "7a1c662da0e23c04db8b6017e6775bd4c2ebc9e7b9d670bf31a61379f4b5d96d"
+  },
+  "XAU_USD/M1/2025-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:51Z",
+   "final": true,
+   "first": 1759276800000,
+   "last": 1761944340000,
+   "rows": 31531,
+   "sha256": "2d8ae428321a2386ba62b07dd809f17985a60e83120028d9976317fe7b84c501"
+  },
+  "XAU_USD/M1/2025-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:54Z",
+   "final": true,
+   "first": 1762124640000,
+   "last": 1764547140000,
+   "rows": 27307,
+   "sha256": "59a05380e27b57378c8db5d65aa7fb02275dc13c82fbbeee1b0990b1700ea8fd"
+  },
+  "XAU_USD/M1/2025-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:54:57Z",
+   "final": true,
+   "first": 1764547200000,
+   "last": 1767218340000,
+   "rows": 29987,
+   "sha256": "53ccd66c86fd3b950c8b6f403255aaae7262d56574a1d396a35302fce69d22eb"
+  },
+  "XAU_USD/M1/2026-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:01Z",
+   "final": true,
+   "first": 1767308640000,
+   "last": 1769810340000,
+   "rows": 28745,
+   "sha256": "f943ff55810284b2ecb48b2985cd289649525b531390382615ff604ece0455a5"
+  },
+  "XAU_USD/M1/2026-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:04Z",
+   "final": true,
+   "first": 1769987040000,
+   "last": 1772229540000,
+   "rows": 27370,
+   "sha256": "1100629953ff389390b536084221b26d475b796a70d431186bf943ff5ab6524e"
+  },
+  "XAU_USD/M1/2026-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:13Z",
+   "final": true,
+   "first": 1772406240000,
+   "last": 1775001540000,
+   "rows": 30369,
+   "sha256": "f9fae42351887acdd2377620729da59e2905d2d74b3023071d88fad38e514db2"
+  },
+  "XAU_USD/M1/2026-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:22Z",
+   "final": true,
+   "first": 1775001600000,
+   "last": 1777593540000,
+   "rows": 28896,
+   "sha256": "20a2249d094d3b0900f7781dd54be1a18657a6cd585343d0447274790fc3b600"
+  },
+  "XAU_USD/M1/2026-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:27Z",
+   "final": true,
+   "first": 1777593600000,
+   "last": 1780271940000,
+   "rows": 28746,
+   "sha256": "16cba0bc75d75d74fab170b23dc72d769f9617258e4e58c1102e1a4367d524c1"
+  },
+  "XAU_USD/M1/2026-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:34Z",
+   "final": true,
+   "first": 1780272000000,
+   "last": 1782863940000,
+   "rows": 30032,
+   "sha256": "7b6f334214d663b5fc042e962aebe8483cb246796c05d123b0568176424c1aee"
+  },
+  "XAU_USD/M1/2026-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:44Z",
+   "final": true,
+   "first": 1782864000000,
+   "last": 1785531540000,
+   "rows": 31292,
+   "sha256": "89120320f687b0b7d4a67360c9c21892cf3d9b8a469957973df4d4eae0c68fbc"
+  },
+  "XAU_USD/M1/2026-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:48Z",
+   "final": true,
+   "first": 1785708240000,
+   "last": 1788220740000,
+   "rows": 29012,
+   "sha256": "5244d95dfd7609aecfb87ebc6f55673fcb21eef400716cbd0ae0e025f531d8c0"
+  },
+  "XAU_USD/M1/2026-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:55:50Z",
+   "final": false,
+   "first": 1788220800000,
+   "last": 1790693640000,
+   "rows": 28265,
+   "sha256": "4fedf07e07ccefdbe606c24157838c03c4e1f5e21dee45b317a36487c27fad8b"
+  },
+  "XAU_USD/M5/2020-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:49Z",
+   "final": true,
+   "first": 1577919600000,
+   "last": 1580507700000,
+   "rows": 5968,
+   "sha256": "d845d173dd3cff9e351fdbc761528a3b09d366a43bf005f6293ea95f83a2cd05"
+  },
+  "XAU_USD/M5/2020-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:50Z",
+   "final": true,
+   "first": 1580684400000,
+   "last": 1582926900000,
+   "rows": 5471,
+   "sha256": "1aa6e581139d4e5e604af11412cb8c0ab83471c43d74ea00a308efe8ad41a159"
+  },
+  "XAU_USD/M5/2020-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:51Z",
+   "final": true,
+   "first": 1583103600000,
+   "last": 1585698900000,
+   "rows": 6076,
+   "sha256": "8d60607e4238fefc0fc607a1a3c08a07008a6c272689ed421588aafaaebc3c4a"
+  },
+  "XAU_USD/M5/2020-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:52Z",
+   "final": true,
+   "first": 1585699200000,
+   "last": 1588290900000,
+   "rows": 5788,
+   "sha256": "884fbe916dd293224ed589971c2fd4b0f0a509508160aeeb116ab24c1158b37a"
+  },
+  "XAU_USD/M5/2020-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:53Z",
+   "final": true,
+   "first": 1588291200000,
+   "last": 1590969300000,
+   "rows": 5747,
+   "sha256": "a508ce341165d4cc97c5718ad98a035d621efd7c2570b22d3fe2e8bf49f957ae"
+  },
+  "XAU_USD/M5/2020-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:54Z",
+   "final": true,
+   "first": 1590969600000,
+   "last": 1593561300000,
+   "rows": 6072,
+   "sha256": "c70df817669872c02fa86a10750d1dc71250858c46d0492d434df4c1e651d675"
+  },
+  "XAU_USD/M5/2020-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:55Z",
+   "final": true,
+   "first": 1593561600000,
+   "last": 1596228900000,
+   "rows": 6276,
+   "sha256": "0f3318cfd92a8d007de8d88267200bc586e0a1cd7d36323449cdf34e28688660"
+  },
+  "XAU_USD/M5/2020-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:56Z",
+   "final": true,
+   "first": 1596405600000,
+   "last": 1598918100000,
+   "rows": 5820,
+   "sha256": "bde942f838827617479be21c59625c0544eb937b29f43606f21e2a8afa08057e"
+  },
+  "XAU_USD/M5/2020-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:58Z",
+   "final": true,
+   "first": 1598918400000,
+   "last": 1601510100000,
+   "rows": 6024,
+   "sha256": "9c35858907d2f99191d63341539ec71e6367349ce592b011c859cc6e243d1f13"
+  },
+  "XAU_USD/M5/2020-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:58Z",
+   "final": true,
+   "first": 1601510400000,
+   "last": 1604091300000,
+   "rows": 6048,
+   "sha256": "78ecbf626670a5ed375b94413588df4f94692fefcdb3a128d9fc99a8a0b79a49"
+  },
+  "XAU_USD/M5/2020-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:49:59Z",
+   "final": true,
+   "first": 1604271600000,
+   "last": 1606780500000,
+   "rows": 5721,
+   "sha256": "29d4f7d4f073dfaafe59bce6567180f32c98b012ca3ec69ee2723c4d88dcacce"
+  },
+  "XAU_USD/M5/2020-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:01Z",
+   "final": true,
+   "first": 1606780800000,
+   "last": 1609451700000,
+   "rows": 6022,
+   "sha256": "d09024e6b5abebd36d05425d3c93b0f35aafe2b19d9b8598eca97421030ce3ce"
+  },
+  "XAU_USD/M5/2021-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:02Z",
+   "final": true,
+   "first": 1609714800000,
+   "last": 1612137300000,
+   "rows": 5483,
+   "sha256": "613295404e1bbf1f8b91992b66a65eb1e87c634ff04e9253fe6de00cbe6c5a92"
+  },
+  "XAU_USD/M5/2021-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:02Z",
+   "final": true,
+   "first": 1612137600000,
+   "last": 1614556500000,
+   "rows": 5472,
+   "sha256": "085d7ab4c27f0685010102a85176c0d8900784fc4d7d61a480f278897a070d5c"
+  },
+  "XAU_USD/M5/2021-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:03Z",
+   "final": true,
+   "first": 1614556800000,
+   "last": 1617234900000,
+   "rows": 6360,
+   "sha256": "6b20cfe2e8a985b691fad33586c08cfa528a26c4efe2ab819d8fe8be329e9814"
+  },
+  "XAU_USD/M5/2021-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:04Z",
+   "final": true,
+   "first": 1617235200000,
+   "last": 1619816100000,
+   "rows": 5771,
+   "sha256": "cf57d7e2b80a145dea2f3379272a08b2aeb9a01bfb60ba10a2629935606b2c73"
+  },
+  "XAU_USD/M5/2021-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:05Z",
+   "final": true,
+   "first": 1619992800000,
+   "last": 1622505300000,
+   "rows": 5770,
+   "sha256": "54ee87b79442cdaed8e15c438bc8f9cea5d32200b62991a2a6fdc7d27fb7f5b8"
+  },
+  "XAU_USD/M5/2021-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:07Z",
+   "final": true,
+   "first": 1622505600000,
+   "last": 1625097300000,
+   "rows": 6071,
+   "sha256": "9b2208b664d498a2e48a26670d506c541d630e71b34a423a3a6469285435b934"
+  },
+  "XAU_USD/M5/2021-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:08Z",
+   "final": true,
+   "first": 1625097600000,
+   "last": 1627678500000,
+   "rows": 5999,
+   "sha256": "1cb5cbf8aced687332391a080d48acbf7f21bbabb49bd2bbe41c22e402086368"
+  },
+  "XAU_USD/M5/2021-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:09Z",
+   "final": true,
+   "first": 1627855200000,
+   "last": 1630454100000,
+   "rows": 6092,
+   "sha256": "df7966757ecf44cc562347fa0dcac0c518cfb5ac1e1a6b6283f6e5a3226513d5"
+  },
+  "XAU_USD/M5/2021-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:10Z",
+   "final": true,
+   "first": 1630454400000,
+   "last": 1633046100000,
+   "rows": 6024,
+   "sha256": "7cf7db5bb016f6223d82eba06e70e648b69bf4df25681f099912d22647d65563"
+  },
+  "XAU_USD/M5/2021-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:12Z",
+   "final": true,
+   "first": 1633046400000,
+   "last": 1635724500000,
+   "rows": 5792,
+   "sha256": "fbc0a52ebb7fa371d6d516de314520f5a032ad644f9a9ddacbd55f22c95eaeda"
+  },
+  "XAU_USD/M5/2021-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:13Z",
+   "final": true,
+   "first": 1635724800000,
+   "last": 1638316500000,
+   "rows": 5961,
+   "sha256": "629eaa6efd31abaa9a9eec5b49b85a096cb0db41cbe47ad6a848a6a27b4f783f"
+  },
+  "XAU_USD/M5/2021-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:14Z",
+   "final": true,
+   "first": 1638316800000,
+   "last": 1640987700000,
+   "rows": 6060,
+   "sha256": "5ea31ce366a1af4a6cff1bed04a63c7a1233ec5637ca9d5d884068710f249392"
+  },
+  "XAU_USD/M5/2022-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:15Z",
+   "final": true,
+   "first": 1641164400000,
+   "last": 1643673300000,
+   "rows": 5778,
+   "sha256": "199e67fe81db8d2b376a14b52d866c939e1498a23a1f1acab9c778e782005cc7"
+  },
+  "XAU_USD/M5/2022-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:15Z",
+   "final": true,
+   "first": 1643673600000,
+   "last": 1646092500000,
+   "rows": 5490,
+   "sha256": "745236a846f1a40f1dd4fcc9f3314a7e5a3faa3b6dac725b5b7b3212a1a6103f"
+  },
+  "XAU_USD/M5/2022-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:16Z",
+   "final": true,
+   "first": 1646092800000,
+   "last": 1648770900000,
+   "rows": 6360,
+   "sha256": "374490f225b71fbfa73460cf1624655fd45f560a4f31876804e4f2e8104df29c"
+  },
+  "XAU_USD/M5/2022-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:17Z",
+   "final": true,
+   "first": 1648771200000,
+   "last": 1651265700000,
+   "rows": 5496,
+   "sha256": "2a7c75d27082f6f3742211718839dd47cc69da0ad192da0a34251274c8c62113"
+  },
+  "XAU_USD/M5/2022-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:18Z",
+   "final": true,
+   "first": 1651442400000,
+   "last": 1654041300000,
+   "rows": 6002,
+   "sha256": "34f40fd3b59eb2a9508a201c643ce304636bdd1bad801a71f162c725527a986a"
+  },
+  "XAU_USD/M5/2022-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:20Z",
+   "final": true,
+   "first": 1654041600000,
+   "last": 1656633300000,
+   "rows": 6041,
+   "sha256": "1cfbfdb13ec98ec87be2e2fce15050c3b2d2010a309bc37395c820b4c2001e65"
+  },
+  "XAU_USD/M5/2022-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:21Z",
+   "final": true,
+   "first": 1656633600000,
+   "last": 1659311700000,
+   "rows": 5765,
+   "sha256": "02d3a47346afcf8db81ca0af3121c681cfd2f1e43fa1e5d73d0c1ac6e2779e86"
+  },
+  "XAU_USD/M5/2022-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:22Z",
+   "final": true,
+   "first": 1659312000000,
+   "last": 1661990100000,
+   "rows": 6335,
+   "sha256": "6948de36468b23355e34f82ceeef17a2c056b1454f6442693e0ef2c1ddd8f365"
+  },
+  "XAU_USD/M5/2022-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:23Z",
+   "final": true,
+   "first": 1661990400000,
+   "last": 1664571300000,
+   "rows": 6019,
+   "sha256": "07be61b3ca5d9cde25096ddfb22da12cc12e66b1185f37c6d55c7e585b42c941"
+  },
+  "XAU_USD/M5/2022-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:23Z",
+   "final": true,
+   "first": 1664748000000,
+   "last": 1667260500000,
+   "rows": 5818,
+   "sha256": "6076afdfa7576e4b3d9a9501ef22725bd94cc35c6cada188016ad9c7f9daab2d"
+  },
+  "XAU_USD/M5/2022-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:24Z",
+   "final": true,
+   "first": 1667260800000,
+   "last": 1669852500000,
+   "rows": 5993,
+   "sha256": "46e06bb4ed5692929d2dddc17574956f358dc78fccd5408c86bacf720a870408"
+  },
+  "XAU_USD/M5/2022-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:25Z",
+   "final": true,
+   "first": 1669852800000,
+   "last": 1672437300000,
+   "rows": 5784,
+   "sha256": "2a15ecdf2ab5840ddd25c623f404092a7533e35ff791da12ec41c386ea3b2de5"
+  },
+  "XAU_USD/M5/2023-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:26Z",
+   "final": true,
+   "first": 1672700400000,
+   "last": 1675209300000,
+   "rows": 5779,
+   "sha256": "eb5933d4bdd8097acc649e271bdbdde0faf11849d606247235f8c9e2d20c3bb0"
+  },
+  "XAU_USD/M5/2023-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:27Z",
+   "final": true,
+   "first": 1675209600000,
+   "last": 1677628500000,
+   "rows": 5491,
+   "sha256": "b16349a0480dc340805fa15771b05d342802e670cb683b936db29f01841c10f7"
+  },
+  "XAU_USD/M5/2023-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:28Z",
+   "final": true,
+   "first": 1677628800000,
+   "last": 1680296100000,
+   "rows": 6336,
+   "sha256": "a32b391df17f3cb21efe5eb1a33cb285d2e1ebdb5fe85228c75ade14c6156203"
+  },
+  "XAU_USD/M5/2023-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:28Z",
+   "final": true,
+   "first": 1680472800000,
+   "last": 1682898900000,
+   "rows": 5268,
+   "sha256": "61d45476f568e3e8f5975465f81898fe9f62f6f5b19cd9232f3327e66414d858"
+  },
+  "XAU_USD/M5/2023-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:29Z",
+   "final": true,
+   "first": 1682899200000,
+   "last": 1685577300000,
+   "rows": 6318,
+   "sha256": "c1eeb2ef5d37f4752ae32522ff3cb2fbcf284ef0113b89f366ac13a02939f919"
+  },
+  "XAU_USD/M5/2023-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:30Z",
+   "final": true,
+   "first": 1685577600000,
+   "last": 1688158500000,
+   "rows": 6018,
+   "sha256": "a5e040d9efefe84f2ada7428236fb8294aac11cbc57cfb01f1f62ed76b403845"
+  },
+  "XAU_USD/M5/2023-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:31Z",
+   "final": true,
+   "first": 1688335200000,
+   "last": 1690847700000,
+   "rows": 5790,
+   "sha256": "e3cf17757c58bfc113c39769f92452d61c8f6b6cb58225c9f24480bfeb0b7eac"
+  },
+  "XAU_USD/M5/2023-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:32Z",
+   "final": true,
+   "first": 1690848000000,
+   "last": 1693526100000,
+   "rows": 6348,
+   "sha256": "9f15e26033cf48b7871d15e87d66be0c3958d7e255cdb6fab749d714052ead04"
+  },
+  "XAU_USD/M5/2023-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:33Z",
+   "final": true,
+   "first": 1693526400000,
+   "last": 1696020900000,
+   "rows": 5742,
+   "sha256": "16942c6b63117b2cf24e67ec60d2a0e4be575a68bafa5a0c251a9667e6ff4bb5"
+  },
+  "XAU_USD/M5/2023-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:34Z",
+   "final": true,
+   "first": 1696197600000,
+   "last": 1698796500000,
+   "rows": 6096,
+   "sha256": "11745e4fd927c6a048499d06c84933e186c725897cfa55dad437c474807352c2"
+  },
+  "XAU_USD/M5/2023-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:35Z",
+   "final": true,
+   "first": 1698796800000,
+   "last": 1701388500000,
+   "rows": 5990,
+   "sha256": "993fccd9c099f510b7f5047cbe013d867c36d32143c45e8de68b6081358f1be7"
+  },
+  "XAU_USD/M5/2023-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:36Z",
+   "final": true,
+   "first": 1701388800000,
+   "last": 1703886900000,
+   "rows": 5508,
+   "sha256": "b7aac6063479c4cd3a6b308fe9861f11e13cad524128d75cb04836c734442657"
+  },
+  "XAU_USD/M5/2024-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:37Z",
+   "final": true,
+   "first": 1704150000000,
+   "last": 1706745300000,
+   "rows": 6054,
+   "sha256": "ef33e041f7f57a12ab416418e3f8124fd87176bfb060897a75d7fd9649d8f0d3"
+  },
+  "XAU_USD/M5/2024-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:38Z",
+   "final": true,
+   "first": 1706745600000,
+   "last": 1709250900000,
+   "rows": 5766,
+   "sha256": "71c94db0f75bd9c1a23bf8f6746b4a366225643be1f2289585a5a5bce4ec40f0"
+  },
+  "XAU_USD/M5/2024-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:39Z",
+   "final": true,
+   "first": 1709251200000,
+   "last": 1711929300000,
+   "rows": 5532,
+   "sha256": "c424325f0d6518de4242481c31a46fe04f8cda05f9d555a6ab37eb803b85333e"
+  },
+  "XAU_USD/M5/2024-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:40Z",
+   "final": true,
+   "first": 1711929600000,
+   "last": 1714521300000,
+   "rows": 6072,
+   "sha256": "4938db9e2b75909b7dfb7f9b82e6465a043e8554e8843bca360307d5091e1145"
+  },
+  "XAU_USD/M5/2024-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:41Z",
+   "final": true,
+   "first": 1714521600000,
+   "last": 1717188900000,
+   "rows": 6294,
+   "sha256": "f3416125282223368bafcaf796c2bc8acf340bf2d84db9adf2f9412d2f6682fc"
+  },
+  "XAU_USD/M5/2024-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:42Z",
+   "final": true,
+   "first": 1717365600000,
+   "last": 1719791700000,
+   "rows": 5514,
+   "sha256": "237b6ed407e860b6a00dcfd24f612fcfdc2eb036493e23089ce3e6297ac41de3"
+  },
+  "XAU_USD/M5/2024-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:43Z",
+   "final": true,
+   "first": 1719792000000,
+   "last": 1722470100000,
+   "rows": 6318,
+   "sha256": "782e860c519a44a9dd58bcae9c5bcf564399c2354a055952e99eba994395011e"
+  },
+  "XAU_USD/M5/2024-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:44Z",
+   "final": true,
+   "first": 1722470400000,
+   "last": 1725051300000,
+   "rows": 6048,
+   "sha256": "faa56be88e48b04291ea7cac900f71236787dd665998d2c62c9795d9ffdb6e64"
+  },
+  "XAU_USD/M5/2024-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:45Z",
+   "final": true,
+   "first": 1725228000000,
+   "last": 1727740500000,
+   "rows": 5790,
+   "sha256": "9f11c78632c3a3d413c128ea39f62efb210026f2a2415703e88eb9065c688cb6"
+  },
+  "XAU_USD/M5/2024-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:46Z",
+   "final": true,
+   "first": 1727740800000,
+   "last": 1730418900000,
+   "rows": 6348,
+   "sha256": "1f3dc4658debc85aea7855ce25c85c265fe38940ee4b670361b53a60c65bafac"
+  },
+  "XAU_USD/M5/2024-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:47Z",
+   "final": true,
+   "first": 1730419200000,
+   "last": 1732909200000,
+   "rows": 5715,
+   "sha256": "235bd748e87e9e76315079220687706dbfac7c25381b679b2111020be045e2b5"
+  },
+  "XAU_USD/M5/2024-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:48Z",
+   "final": true,
+   "first": 1733094000000,
+   "last": 1735682100000,
+   "rows": 5757,
+   "sha256": "279bbd3811aedebde20d85af2c063fa4fe08fa856bf99ab1c3ed59c3a86a4c60"
+  },
+  "XAU_USD/M5/2025-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:49Z",
+   "final": true,
+   "first": 1735772400000,
+   "last": 1738360500000,
+   "rows": 6042,
+   "sha256": "12226bfcf4afd589f138fe466ca6c54a90e09f208121be5f26d9ced77b91db1b"
+  },
+  "XAU_USD/M5/2025-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:50Z",
+   "final": true,
+   "first": 1738537200000,
+   "last": 1740779700000,
+   "rows": 5490,
+   "sha256": "a0486f096a59544eea227dc5679af773144230813f94c2a4ce7eb2ac8faa2f48"
+  },
+  "XAU_USD/M5/2025-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:51Z",
+   "final": true,
+   "first": 1740956400000,
+   "last": 1743465300000,
+   "rows": 5820,
+   "sha256": "3e1cdfe9cf281392f43a16c6d6c26cf0772acfe99f0fbb9a81c8c24e86c1bd90"
+  },
+  "XAU_USD/M5/2025-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:52Z",
+   "final": true,
+   "first": 1743465600000,
+   "last": 1746057300000,
+   "rows": 5795,
+   "sha256": "86e30179cab6d4f9c781a498199ce352f6b76e37b952ad957754cbf45b636804"
+  },
+  "XAU_USD/M5/2025-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:53Z",
+   "final": true,
+   "first": 1746057600000,
+   "last": 1748638500000,
+   "rows": 6018,
+   "sha256": "c5bb1a331b4b284f616f6f61ca922263c4b115a64bfb31eb864c7c1b13473ecb"
+  },
+  "XAU_USD/M5/2025-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:54Z",
+   "final": true,
+   "first": 1748815200000,
+   "last": 1751327700000,
+   "rows": 5790,
+   "sha256": "31ccf638f6f79ca9e7d403a7e1806e0212d5430c5d83254f8ac6b5a4a9eb9f5f"
+  },
+  "XAU_USD/M5/2025-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:55Z",
+   "final": true,
+   "first": 1751328000000,
+   "last": 1754006100000,
+   "rows": 6300,
+   "sha256": "6e51b697b93363a8495caa07c523254b8ebfe3d611efbce863c49e93b59a1afd"
+  },
+  "XAU_USD/M5/2025-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:56Z",
+   "final": true,
+   "first": 1754006400000,
+   "last": 1756684500000,
+   "rows": 5796,
+   "sha256": "5fedbec3bd4fa66c001d6b2a49417e0ff92ad93406883acf708c791f920538e8"
+  },
+  "XAU_USD/M5/2025-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:57Z",
+   "final": true,
+   "first": 1756684800000,
+   "last": 1759276500000,
+   "rows": 6042,
+   "sha256": "c4874a23c5bd284a632ce13cbf1db8f3ebf68bf6c15676ab359ac03e4655c875"
+  },
+  "XAU_USD/M5/2025-10.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:58Z",
+   "final": true,
+   "first": 1759276800000,
+   "last": 1761944100000,
+   "rows": 6323,
+   "sha256": "38e454067009a6df70428ee74ea5c6a35218bbd0ef5c50e139faef78f6ca4876"
+  },
+  "XAU_USD/M5/2025-11.parquet": {
+   "downloaded_utc": "2026-09-29T14:50:58Z",
+   "final": true,
+   "first": 1762124400000,
+   "last": 1764546900000,
+   "rows": 5491,
+   "sha256": "1c36e21bfa902661b44c5edb21deaeca8d153de73e927cab21e4407b358c4347"
+  },
+  "XAU_USD/M5/2025-12.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:00Z",
+   "final": true,
+   "first": 1764547200000,
+   "last": 1767218100000,
+   "rows": 6015,
+   "sha256": "e3ab833c75ebe47e2bde35a6effac0572c987581a7e60c43223ede837b805adf"
+  },
+  "XAU_USD/M5/2026-01.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:01Z",
+   "final": true,
+   "first": 1767308400000,
+   "last": 1769810100000,
+   "rows": 5766,
+   "sha256": "90ffb64e82f58948938b884ba41f984cf08d0b2f6c9515946beed57c3869d8a2"
+  },
+  "XAU_USD/M5/2026-02.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:02Z",
+   "final": true,
+   "first": 1769986800000,
+   "last": 1772229300000,
+   "rows": 5490,
+   "sha256": "493999f8316d4b9ec3edc64b7cb6dbbd839ffe5fad2498e12ffc17417bcd1d8a"
+  },
+  "XAU_USD/M5/2026-03.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:03Z",
+   "final": true,
+   "first": 1772406000000,
+   "last": 1775001300000,
+   "rows": 6093,
+   "sha256": "1665fdcca98cca4fc30d92c8f5484e8462968a68ca97146bfee0cd5c914122d9"
+  },
+  "XAU_USD/M5/2026-04.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:04Z",
+   "final": true,
+   "first": 1775001600000,
+   "last": 1777593300000,
+   "rows": 5796,
+   "sha256": "f6b18c8c650336c62473b7525b7bff3baec060be9070d68498a1a7ccaea54a77"
+  },
+  "XAU_USD/M5/2026-05.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:04Z",
+   "final": true,
+   "first": 1777593600000,
+   "last": 1780271700000,
+   "rows": 5766,
+   "sha256": "ea2cba47b26cbe3736250ea4b4c9bc59eeb7056c37bdfd165fa69894adc9393c"
+  },
+  "XAU_USD/M5/2026-06.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:05Z",
+   "final": true,
+   "first": 1780272000000,
+   "last": 1782863700000,
+   "rows": 6024,
+   "sha256": "08b77032c752dd2bb3dc42b6b5952eb2ee48944ed79e6b45ad46f7feab279c28"
+  },
+  "XAU_USD/M5/2026-07.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:06Z",
+   "final": true,
+   "first": 1782864000000,
+   "last": 1785531300000,
+   "rows": 6276,
+   "sha256": "6472392be5bdc22d395e47b8699312ca6223adc5f2ca81758d12f1fa3cdd1ec0"
+  },
+  "XAU_USD/M5/2026-08.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:07Z",
+   "final": true,
+   "first": 1785708000000,
+   "last": 1788220500000,
+   "rows": 5820,
+   "sha256": "a8f4698a241be8812cb89788a017398a0230cf590dd8b6e03874e95517eb8dce"
+  },
+  "XAU_USD/M5/2026-09.parquet": {
+   "downloaded_utc": "2026-09-29T14:51:08Z",
+   "final": false,
+   "first": 1788220800000,
+   "last": 1790693100000,
+   "rows": 5668,
+   "sha256": "f6fcf6b32acd46dfa0643afd68b1603904ee39e52aa147925d4ba37481016940"
+  }
+ }
+}

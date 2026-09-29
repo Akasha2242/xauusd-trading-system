@@ -1,7 +1,7 @@
 import math
 
 from helpers import NA, Harness, flat, inject_buy_setup, mk_ctx
-from xlab.engine.constants import SRC_MEM, SRC_PDH, SRC_PIV, ST_BUY_ARMED, ST_BUY_INV
+from xlab.engine.constants import SRC_MEM, SRC_PDH, SRC_PIV, ST_BUY_ARMED, ST_BUY_INV, ST_BUY_RTC
 from xlab.engine.core import Pivot, f_cluster, f_invFresh, f_target
 
 
@@ -243,3 +243,20 @@ def test_mark_broken_matches_naive():
         a = [(p.price, p.bar, p.brokenBar) for p in getattr(pv, k)]
         b = [(p.price, p.bar, p.brokenBar) for p in store[k]]
         assert a == b
+
+
+def test_no_plan_rtc_holds_until_invalidation_or_target():
+    """Real-data finding (research/36 §6): an RTC whose plan is invalid (here: no TP1) leaves a setup that
+    cannot expire (expiry applies before RTC only) and has no final target, so it ends ONLY on
+    invalidation. While price trends away from the level no new setup can form. This is the Pine logic
+    (DEEP LAB, PHASE2, v2.2 all share `age >= iExpiry and (iCompat or not setRtc)`), ported unchanged."""
+    rising = [(103.0 + k * 0.5, 103.3 + k * 0.5, 102.9 + k * 0.5, 103.2 + k * 0.5) for k in range(300)]
+    h = _setup_harness(rising)
+    h.e.setTp1 = float("nan")
+    h.e.setTp2 = float("nan")
+    h.e.setMoved = h.e.setHit = h.e.setRtc = True
+    h.e.setRtcClose = 103.0
+    for _ in range(299):
+        e = h.step()
+        assert not (e.evBuyConf or e.evSellConf)
+    assert e.setDir == 1 and e.setRtc and e.state == ST_BUY_RTC     # still held after ~300 bars (> expiry 36)

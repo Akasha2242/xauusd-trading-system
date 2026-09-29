@@ -1,0 +1,124 @@
+{
+ "mid_vs_bid": {
+  "missing_in_bid": 21,
+  "extra_in_bid": 20,
+  "level": 88,
+  "plan": 88,
+  "fill": 88,
+  "exit": 88,
+  "r": 38,
+  "n_mid": 109,
+  "n_bid": 108,
+  "identical": false,
+  "first_difference": {
+   "signal": [
+    "2026-08-31 01:20",
+    "SELL"
+   ],
+   "categories": [
+    "level",
+    "plan",
+    "fill",
+    "exit",
+    "R"
+   ],
+   "mid": {
+    "trade": 1,
+    "signal_bar_open_utc": "2026-08-31 01:20",
+    "signal_close_utc": "2026-08-31 01:25",
+    "side": "SELL",
+    "origin": "PIV",
+    "level": 4452.425,
+    "trigger": 4451.925,
+    "zone_bot": 4450.925,
+    "zone_top": 4453.425,
+    "stop": 4472.165,
+    "tp1": 4435.825,
+    "tp2": 4432.685,
+    "target": 4432.685,
+    "fill_utc": "2026-08-31 01:25",
+    "fill_price": 4449.985,
+    "exit_type": "TARGET",
+    "exit_utc": "2026-08-31 02:00",
+    "exit_price": 4432.685,
+    "risk": 22.18,
+    "gross_r": 0.78,
+    "net_r": 0.7574,
+    "session": 1,
+    "key": 944708
+   },
+   "bid": {
+    "trade": 1,
+    "signal_bar_open_utc": "2026-08-31 01:20",
+    "signal_close_utc": "2026-08-31 01:25",
+    "side": "SELL",
+    "origin": "PIV",
+    "level": 4452.08,
+    "trigger": 4451.58,
+    "zone_bot": 4450.58,
+    "zone_top": 4453.08,
+    "stop": 4471.84,
+    "tp1": 4435.5,
+    "tp2": 4432.32,
+    "target": 4432.32,
+    "fill_utc": "2026-08-31 01:25",
+    "fill_price": 4449.73,
+    "exit_type": "TARGET",
+    "exit_utc": "2026-08-31 02:00",
+    "exit_price": 4432.32,
+    "risk": 22.11,
+    "gross_r": 0.7874,
+    "net_r": 0.7648,
+    "session": 1,
+    "key": 944708
+   }
+  }
+ },
+ "mid_vs_ask": {
+  "missing_in_ask": 14,
+  "extra_in_ask": 11,
+  "level": 95,
+  "plan": 95,
+  "fill": 95,
+  "exit": 95,
+  "r": 40,
+  "n_mid": 109,
+  "n_ask": 106,
+  "identical": false,
+  "first_difference": {
+   "signal": [
+    "2026-08-31 01:15",
+    "SELL"
+   ],
+   "categories": [
+    "extra"
+   ],
+   "mid": null,
+   "ask": {
+    "trade": 1,
+    "signal_bar_open_utc": "2026-08-31 01:15",
+    "signal_close_utc": "2026-08-31 01:20",
+    "side": "SELL",
+    "origin": "PIV",
+    "level": 4452.71,
+    "trigger": 4452.21,
+    "zone_bot": 4451.21,
+    "zone_top": 4453.71,
+    "stop": 4472.5,
+    "tp1": 4436.15,
+    "tp2": 4432.92,
+    "target": 4432.92,
+    "fill_utc": "2026-08-31 01:20",
+    "fill_price": 4452.69,
+    "exit_type": "TARGET",
+    "exit_utc": "2026-08-31 02:00",
+    "exit_price": 4432.92,
+    "risk": 19.81,
+    "gross_r": 0.998,
+    "net_r": 0.9727,
+    "session": 1,
+    "key": 944706
+   }
+  }
+ }
+}

@@ -22,6 +22,7 @@ from ..engine.run import EngineTrace
 from ..pine.ta import isna
 
 NA = float("nan")
+BAR_MS = 300_000
 
 
 def f_sessB(m, lc: LabConst):
@@ -287,9 +288,9 @@ def f_led(l: Led, ctx: Context, tr: EngineTrace, i: int, sigL: bool, sigS: bool,
                 f_open(l, d0, tr.setInv[i], fT, mk_rec(ctx, tr, i, d0))
 
 
-def f_wa_all(recs, ctx: Context):
+def f_wa_all(recs, ctx: Context, n_end: int | None = None):
     """D4 walk-away for booked records (bars AFTER the exit; analysis only)."""
-    n = ctx.n
+    n = ctx.n if n_end is None else n_end
     for r in recs:
         if r.waDone or r.exitBar is None or isna(r.risk) or not (r.risk > 0):
             continue
@@ -328,15 +329,26 @@ class LedgerRun:
 
 
 def run_ledgers(ctx: Context, traces: dict, start_ms: int, end_ms: int, costs: Costs | None = None,
-                opts: LedgerOpts | None = None, variants=("B0", "T1", "T2", "T3", "T4", "T5")) -> LedgerRun:
+                opts: LedgerOpts | None = None, variants=("B0", "T1", "T2", "T3", "T4", "T5"),
+                data_end_ms: int | None = None) -> LedgerRun:
     """Replay the six ledgers over all bars; signals are taken only when the signal bar's OPEN time
-    is inside [start_ms, end_ms] (Pine: inWin = time >= iStartT and time <= iEndT)."""
+    is inside [start_ms, end_ms] (Pine: inWin = time >= iStartT and time <= iEndT).
+
+    data_end_ms: optional chart data end. Only bars that CLOSED at or before it are processed, like a
+    chart whose last confirmed bar ends there (the realtime bar is never processed). Engines are
+    causal, so this is identical to truncating the data and re-running everything.
+
+    The loop starts at the first bar whose open time is >= start_ms. That is exact: every ledger is
+    flat (phase 0, no candidate) until its first in-window signal, and no ledger reads earlier bars."""
+    import bisect
     costs = costs or Costs()
     opts = opts or LedgerOpts()
     lc = ctx.lab
     leds = {v: Led(v, VARIANT_KIND[v]) for v in variants}
     T = ctx.time
-    for i in range(ctx.n):
+    n_end = ctx.n if data_end_ms is None else bisect.bisect_right(T, data_end_ms - BAR_MS)
+    i0 = bisect.bisect_left(T, start_ms)
+    for i in range(i0, n_end):
         inWin = T[i] >= start_ms and T[i] <= end_ms
         for v in variants:
             l = leds[v]
@@ -351,6 +363,6 @@ def run_ledgers(ctx: Context, traces: dict, start_ms: int, end_ms: int, costs: C
                 sS = sS and not roll
             f_led(l, ctx, tr, i, sL, sS, costs, opts, lc)
     for v in variants:
-        f_wa_all(leds[v].recs, ctx)
+        f_wa_all(leds[v].recs, ctx, n_end)
     return LedgerRun(window=(start_ms, end_ms), costs=costs, ledgers=leds,
                      open_at_end={v: leds[v].phase != 0 for v in variants})

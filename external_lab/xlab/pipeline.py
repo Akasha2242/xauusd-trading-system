@@ -20,9 +20,12 @@ def bars_from_cache(cfg, component, start_ms=None, end_ms=None, with_m1=True):
                             store.component_frame(m1, component) if m1 is not None else None, component)
 
 
-def engine_pass(bars: Bars, sem: PineSemantics | None = None, with_htf=True, progress=None):
+def engine_pass(bars: Bars, sem: PineSemantics | None = None, with_htf=True, progress=None, names=("B", "T", "C"),
+                modes=None):
+    """Context + engines. Engines only READ the shared pivot store, so running a subset of them
+    (e.g. names=("B",) for B0 parity) gives eB exactly the same trace as the full three-engine run."""
     ctx = build_context(bars, EngineParams(), LabConst(), sem or PineSemantics(), with_htf=with_htf)
-    traces = run_engines(ctx, progress=progress)
+    traces = run_engines(ctx, names=names, progress=progress, modes=modes)
     return ctx, traces
 
 
@@ -31,6 +34,9 @@ def variant_table(run, costs: Costs):
     L = run.ledgers
     m = {v: stats.metrics(L[v].recs, costs) for v in L}
     sdB = m["B0"].sd
+    if len(L) == 1:
+        return {"B0": {"metrics": m["B0"].dict(), "paired": None, "skip_busy": L["B0"].skipBusy,
+                       "signals": L["B0"].signals, "open_at_end": run.open_at_end["B0"]}}
     out = {}
     for v in L:
         p = stats.paired(L[v].recs, L["B0"].recs, sdB) if v != "B0" else None
@@ -45,17 +51,23 @@ def variant_table(run, costs: Costs):
     return out
 
 
-def window_run(ctx, traces, start_ms, end_ms, costs: Costs | None = None):
-    return run_ledgers(ctx, traces, start_ms, end_ms, costs or Costs())
+def window_run(ctx, traces, start_ms, end_ms, costs: Costs | None = None, data_end_ms=None,
+               variants=tuple(VARIANTS)):
+    return run_ledgers(ctx, traces, start_ms, end_ms, costs or Costs(), variants=variants,
+                       data_end_ms=data_end_ms)
 
 
 def parity_summary(run):
-    m = stats.metrics(run.ledgers["B0"].recs, run.costs)
+    return parity_summary_v(run, "B0")
+
+
+def parity_summary_v(run, v):
+    m = stats.metrics(run.ledgers[v].recs, run.costs)
     return {"trades": m.n, "net_r": round(m.total_net, 4), "gross_r": round(m.total_gross, 4),
             "net_exp": round(m.net_exp, 4) if m.n else None, "gross_exp": round(m.gross_exp, 4) if m.n else None,
             "net_pf": round(m.net_pf, 4) if m.n and m.net_pf == m.net_pf else None,
-            "entered": len(run.ledgers["B0"].recs), "open_at_end": run.open_at_end["B0"],
-            "ambiguous": m.ambiguous, "skip_busy": run.ledgers["B0"].skipBusy}
+            "entered": len(run.ledgers[v].recs), "open_at_end": run.open_at_end[v],
+            "ambiguous": m.ambiguous, "skip_busy": run.ledgers[v].skipBusy}
 
 
 def dumps(obj):

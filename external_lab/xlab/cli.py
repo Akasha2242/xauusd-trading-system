@@ -46,71 +46,14 @@ def cmd_integrity(cfg, args):
 
 
 def cmd_parity(cfg, args):
-    """Parity gate: B0 on the reference window for each feed component and each pivot tie rule, with
-    the chart's data end swept across the window in which the verified TradingView runs were made."""
-    from . import pipeline
-    from .trace import trace
-    pc = cfg["parity"]
-    w0, w1 = parse_utc(pc["window_start_utc"]), parse_utc(pc["window_end_utc"])
-    alt0 = parse_utc(pc["alt_window_start_utc"])
-    e_min, e_max = parse_utc(pc["tv_data_end_min_utc"]), parse_utc(pc["tv_data_end_max_utc"])
-    warm = parse_utc(args.engine_start) if args.engine_start else parse_utc(cfg["data"]["start_utc"])
-    comps = args.components or cfg["data"]["components"]
-    sems = [PineSemantics(True, False), PineSemantics(True, True), PineSemantics(False, False), PineSemantics(False, True)]
-    ends = list(range(e_min, e_max + 1, BAR_MS))
-    out = []
-    for comp in comps:
-        full = pipeline.bars_from_cache(cfg, comp, warm, e_max + BAR_MS)
-        for sem in sems:
-            tag = f"{comp}|L{'s' if sem.pivot_left_strict else 'n'}R{'s' if sem.pivot_right_strict else 'n'}"
-            bars = full.slice_until(e_max)
-            ctx, traces = pipeline.engine_pass(bars, sem, with_htf=False)
-            for end in ends:
-                # engines are causal: truncating the data only removes bars; re-running the ledgers on
-                # the truncated context is equivalent to a chart whose last confirmed bar ends at `end`.
-                sub = _truncate(ctx, traces, end)
-                r = pipeline.window_run(sub[0], sub[1], w0, w1, Costs(cfg["costs"]["spread"], cfg["costs"]["slippage"]))
-                ra = pipeline.window_run(sub[0], sub[1], alt0, w1, Costs(cfg["costs"]["spread"], cfg["costs"]["slippage"]))
-                s, sa = pipeline.parity_summary(r), pipeline.parity_summary(ra)
-                ok = (abs(s["trades"] - pc["ref_trades"]) <= pc["tol_trades"] and abs(s["net_r"] - pc["ref_net_r"]) <= pc["tol_net_r"])
-                out.append({"variant": tag, "data_end_utc": _iso(end), "main": s, "alt": sa, "within_tolerance": ok,
-                            "exact": s["trades"] == pc["ref_trades"] and round(s["net_r"], 2) == pc["ref_net_r"]
-                            and round(s["gross_r"], 2) == pc["ref_gross_r"],
-                            "alt_exact": sa["trades"] == pc["alt_ref_trades"] and round(sa["net_r"], 2) == pc["alt_ref_net_r"]})
-                if args.trace and end == ends[-1]:
-                    trace.write_csv(r.ledgers["B0"].recs, results_dir() / "parity" / f"trace_B0_{comp}_{tag.split('|')[1]}.csv")
-            _log(f"{tag}: done")
-    p = results_dir() / "parity" / "parity_sweep.json"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(out, indent=1))
-    _log(f"wrote {p}")
-
-
-def _iso(ms):
-    from datetime import datetime, timezone
-    return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def _truncate(ctx, traces, end_ms):
-    """Context/traces restricted to bars that closed at or before end_ms (causal truncation)."""
-    import bisect
-    import copy
-    n = bisect.bisect_right(ctx.time, end_ms - BAR_MS)
-    c2 = copy.copy(ctx)
-    for f in ("time", "open", "high", "low", "close", "close1", "atr", "ph5", "pl5", "winLow", "winHigh", "mph", "mpl",
-              "m1_start", "m1_count", "nyMin", "nyKey", "isRoll", "pdH", "pdL", "pwH", "pwL", "asHv", "asLv", "atr1",
-              "hi2", "lo2", "cr12", "atrAvg1", "h1Code", "m15Code"):
-        setattr(c2, f, getattr(ctx, f)[:n])
-    c2.n = n
-    t2 = {}
-    for k, tr in traces.items():
-        t = copy.copy(tr)
-        for f in ("buyPlan", "sellPlan", "buyInv", "sellInv", "setDir", "setRtc", "setRtcBar", "setInv", "setTp1",
-                  "setTp2", "setRtcClose"):
-            setattr(t, f, getattr(tr, f)[:n])
-        t.n = n
-        t2[k] = t
-    return c2, t2
+    """Parity gate (research/35 Part A): sweep feeds x pivot tie rules x warm-ups x data ends, apply the
+    registered feed decision, freeze the selected semantics, write reference traces and feed diffs."""
+    from . import parity
+    rows, _conv = parity.run(cfg, log=_log, components=args.components or None)
+    dec = parity.decide(cfg, rows)
+    (results_dir() / "parity" / "feed_decision.json").write_text(json.dumps(dec, indent=1, default=str))
+    _log(f"feed decision: {dec['selected']} / {dec['tie']} ({dec['branch']})")
+    parity.finalize(cfg, dec, log=_log)
 
 
 def cmd_segments(cfg, args):
@@ -128,6 +71,32 @@ def cmd_segments(cfg, args):
     p.write_text(seg.to_json())
     _log(f"wrote {p}")
     print(seg.to_json())
+    _segments_lock(cfg, seg, p)
+
+
+def _segments_lock(cfg, seg, path):
+    """Lock record: SHA-256 of segments.json and B0 SIGNAL counts per segment taken from the engine trace
+    only (plan-valid RTC events). No ledger is run and no R of any kind is computed here."""
+    import hashlib
+    from . import pipeline
+    from .research import frozen_semantics
+    comp, sem = frozen_semantics()
+    bars = pipeline.bars_from_cache(cfg, comp, parse_utc(cfg["data"]["start_utc"]), parse_utc(cfg["data"]["end_utc"]),
+                                    with_m1=False)
+    ctx, tr = pipeline.engine_pass(bars, sem, with_htf=False, names=("B",))
+    counts = {}
+    for k in ("dev", "val", "oos"):
+        a, b = parse_utc(seg.__dict__[k][0]), parse_utc(seg.__dict__[k][1])
+        counts[k.upper()] = sum(1 for i in range(ctx.n) if a <= ctx.time[i] < b and (tr["B"].buyPlan[i] or tr["B"].sellPlan[i]))
+    sc = cfg["segments"]
+    lock = {"segments_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "component": comp,
+            "pine_semantics": sem.__dict__, "b0_signal_counts_engine_only": counts,
+            "devval_signals": counts["DEV"] + counts["VAL"], "min_devval_b0_trades": sc["min_devval_b0_trades"],
+            "min_oos_b0_trades": sc["min_oos_b0_trades"],
+            "note": "signal counts are engine events (RTC + valid plan) in each window; B0 trades <= signals. "
+                    "No ledger, R, or performance figure was computed when the segments were locked."}
+    (results_dir() / "segments_lock.json").write_text(json.dumps(lock, indent=1))
+    _log(f"wrote segments_lock.json: {counts}")
 
 
 def _tracked_and_clean(path):
@@ -177,7 +146,7 @@ def main(argv=None):
     s.add_argument("--force", action="store_true")
     r = sub.add_parser("research")
     r.add_argument("--stage", choices=["devval", "oos"], required=True)
-    r.add_argument("--component", required=True, help="feed component fixed by the parity gate")
+    r.add_argument("--component", default=None, help="optional; must equal the parity-frozen component")
     t = sub.add_parser("trace-diff")
     t.add_argument("a")
     t.add_argument("b")

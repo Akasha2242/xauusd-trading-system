@@ -59,6 +59,9 @@ class EngineTrace:
     snaps: dict = field(default_factory=dict)        # bar -> Snap (signal bars only)
     counters: dict = field(default_factory=dict)
     events: dict = field(default_factory=dict)       # descriptive event counts
+    confs: list = field(default_factory=list)         # (bar, origin, dir) of every breakout confirmation
+    rtcNoPlan: list = field(default_factory=list)     # bars with an RTC that had NO valid trade plan
+    adopts: list = field(default_factory=list)        # (bar, origin) calendar adoptions (eC only)
 
 
 def _s5(pv: PivotStore, close):
@@ -68,10 +71,14 @@ def _s5(pv: PivotStore, close):
     return S_RANGE
 
 
-def run_engines(ctx: Context, names=("B", "T", "C"), progress=None):
+def run_engines(ctx: Context, names=("B", "T", "C"), progress=None, modes=None):
+    """modes: optional {engine name: PHASE2 mode code} for secondary diagnostics (CONTROL / A / E runs of
+    the close-rejection engine). The DEEP LAB engines eB / eT / eC always run M_AE."""
     pv = PivotStore(ctx.params.pivot_memory)
     cfg = {"B": dict(touch=False, cal=False), "T": dict(touch=True, cal=False), "C": dict(touch=False, cal=True)}
-    engines = [Engine(nm, ctx, pv, **cfg[nm]) for nm in names]
+    modes = modes or {}
+    engines = [Engine(nm, ctx, pv, **cfg.get(nm, cfg["B"]), **({"mode": modes[nm]} if nm in modes else {}))
+               for nm in names]
     traces = {nm: EngineTrace(nm, ctx.n) for nm in names}
     evc = {nm: {"conf": 0, "rtc": 0, "rtcPlan": 0, "rtcNoPlan": 0, "inv": 0, "memAdopt": 0, "clust": 0} for nm in names}
     n = ctx.n
@@ -107,6 +114,10 @@ def run_engines(ctx: Context, names=("B", "T", "C"), progress=None):
             c["inv"] += e.evBuyInv or e.evSellInv
             c["memAdopt"] += e.evMemAdopt
             c["clust"] += e.evClustChanged
+            if e.evBuyConf or e.evSellConf:
+                tr.confs.append((i, e.setSrc, e.setDir))
+            if e.evBuyRtcNoPlan or e.evSellRtcNoPlan:
+                tr.rtcNoPlan.append(i)
             if e.evBuyRtcPlan or e.evSellRtcPlan:
                 if s5 is None:
                     s5 = _s5(pv, ctx.close[i])
@@ -121,4 +132,5 @@ def run_engines(ctx: Context, names=("B", "T", "C"), progress=None):
         traces[e.name].counters = {"adPDH": e.adPDH, "adPDL": e.adPDL, "adPWH": e.adPWH, "adPWL": e.adPWL,
                                    "adASH": e.adASH, "adASL": e.adASL}
         traces[e.name].events = evc[e.name]
+        traces[e.name].adopts = list(e.adoptLog)
     return traces

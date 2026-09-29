@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from ..config import MODE_USD, EngineParams, LabConst
 from ..pine.ta import isna, nz
-from .constants import (M_AE, M_CTRL, SRC_ASH, SRC_ASL, SRC_MEM, SRC_PDH, SRC_PDL, SRC_PIV, SRC_PWH,
+from .constants import (M_A, M_AE, M_CTRL, M_E, SRC_ASH, SRC_ASL, SRC_MEM, SRC_PDH, SRC_PDL, SRC_PIV, SRC_PWH,
                         SRC_PWL, ST_BUY_ARMED, ST_BUY_CONF, ST_BUY_HIT, ST_BUY_INV, ST_BUY_MOVED,
                         ST_BUY_RETEST, ST_BUY_RTC, ST_RANGE, ST_SELL_ARMED, ST_SELL_CONF, ST_SELL_HIT,
                         ST_SELL_INV, ST_SELL_MOVED, ST_SELL_RETEST, ST_SELL_RTC, ST_WAIT)
@@ -25,11 +25,13 @@ def f_dist(mode, usd, mult, atrV):
 
 
 def f_isA(mode):
-    return mode == M_AE
+    # PHASE2: f_isA(int mode) => mode == M_A or mode == M_AE   (DEEP LAB only ever uses M_AE / M_CTRL)
+    return mode == M_A or mode == M_AE
 
 
 def f_isE(mode):
-    return mode == M_AE
+    # PHASE2: f_isE(int mode) => mode == M_E or mode == M_AE
+    return mode == M_E or mode == M_AE
 
 
 class Pivot:
@@ -334,6 +336,7 @@ class Engine:
         self.usedASH = NA
         self.usedASL = NA
         self.adPDH = self.adPDL = self.adPWH = self.adPWL = self.adASH = self.adASL = 0
+        self.adoptLog = []        # (bar, origin) of every calendar adoption (T5 reporting; diagnostic only)
         self.bRng = NA
         self.bBody = NA
         self.bLoc = NA
@@ -443,6 +446,7 @@ class Engine:
             rv = asHv
             rs = SRC_ASH
         if rs >= 0:
+            self.adoptLog.append((i, rs))
             self.usedPDH = rv if (not isna(pdH) and pdH == rv) else self.usedPDH
             self.usedPWH = rv if (not isna(pwH) and pwH == rv) else self.usedPWH
             self.usedASH = rv if (not isna(asHv) and asHv == rv) else self.usedASH
@@ -462,6 +466,7 @@ class Engine:
             sv = asLv
             ss = SRC_ASL
         if ss >= 0:
+            self.adoptLog.append((i, ss))
             self.usedPDL = sv if (not isna(pdL) and pdL == sv) else self.usedPDL
             self.usedPWL = sv if (not isna(pwL) and pwL == sv) else self.usedPWL
             self.usedASL = sv if (not isna(asLv) and asLv == sv) else self.usedASL

@@ -56,3 +56,76 @@
 ### 3. What may NOT be varied to reach parity
 
 No engine input, lab constant, cost, rule, bucket boundary, window or ledger convention may be varied. Only the three registered unknowns may be varied: feed component, tie rule and data end. The warm-up is a convergence check, not a free parameter.
+
+---
+
+## PART B — Measurements (after Part A was committed in `7d25c13`)
+
+### 4. Dataset (OANDA v20 REST, practice host, read-only candle endpoint)
+
+| Item | Value |
+|---|---|
+| Instrument | `XAU_USD`, `price=BAM` (bid, ask and mid in one request), UTC RFC3339 timestamps, complete candles only |
+| Registered start | 2020-01-01 00:00 UTC (kept; no availability problem) |
+| First candle (M5 and M1) | **2020-01-01 23:00 UTC** (18:00 New York, the New Year's Day session open) |
+| Last candle | M5 2026-09-29 14:45 UTC, M1 14:54 UTC (downloaded 14:50–14:56 UTC on 2026-09-29) |
+| M5 | 478 282 candles, 81 monthly files, combined SHA-256 `dc39cbde…2017` |
+| M1 | 2 380 007 candles, 81 monthly files, combined SHA-256 `47fdd881…6366` |
+| Cache | `external_lab/data_cache/` (parquet, gitignored as vendor data). Per-file SHA-256 in `external_lab/data_manifest.json` (committed); combined hashes in `results/dataset_fingerprint.json`. The September 2026 files are marked non-final (month not over). |
+
+**Downloader defect found and fixed before any use of the data.**
+- With `includeFirst=false`, OANDA returns `count − 1` candles (probe: 5000 vs 4999).
+- The session-1 downloader treated that short page as "end of data", so every M1 month stopped after 9 999 candles.
+- The fix stops only at the requested end or at the live (incomplete) candle.
+- Regression test: `test_oanda_pagination_short_pages_continue`, which fails on the old code.
+- Everything was re-downloaded with `--force`.
+
+### 5. Integrity (`results/data_integrity.json`) — nothing was repaired, interpolated or removed
+
+| Check | M5 | M1 |
+|---|---|---|
+| Duplicates / non-monotonic / off-grid timestamps | 0 / 0 / 0 | 0 / 0 / 0 |
+| Incomplete candles | 0 | 0 |
+| OHLC violations (bid / mid / ask) | 0 / 0 / 0 | 0 / 0 / 0 |
+| bid > ask, or mid outside [bid, ask] (close) | 0 | 0 |
+| NaN prices | 0 | 0 |
+| Coverage of the expected schedule (Sun 18:00 → Fri 17:00 NY, daily 17:00–18:00 NY break) | 98.53 % (7 130 of 485 410 slots absent) | 98.06 % |
+| Gaps ≥ 1 h | 75: Christmas, New Year, Good Friday (23–26 h), US-holiday early closes (≈ 4 h) | 75 (same) |
+| Short gaps | 27 single slots, 11 of 2–5 slots, 4 of 6–11 (quiet periods without ticks) | 4 641 single minutes, 1 853 of 2–5 |
+| Candles inside the scheduled break | 2 (2020-12-07 17:00 and 17:40 NY, volume 1–2); kept as delivered | 2 |
+| M5 high/low = max/min of its M1 candles | **100.00 %** (bid, mid, ask) | — |
+| M5 candles without any M1 candle | 0 | — |
+| M5 candles with fewer than 5 M1 candles | 6 819 (1.4 %), because minutes without ticks have no candle | — |
+
+**Reference month (2026-08-31 → 09-29 13:10 UTC).**
+- Only the regular daily break (21:00–22:00 UTC) and the weekends are absent.
+- The one exception is the Labor Day early close: 2026-09-07 from 18:30 UTC to the 22:00 UTC reopen.
+
+**Spreads (descriptive, cost realism; the registered 0.50 is not changed).**
+
+| Year | Median ask − bid (M5 close) | P90 |
+|---|---|---|
+| 2020 | 0.54 | 2.11 |
+| 2021 | 0.31 | 0.48 |
+| 2022 | 0.25 | 0.32 |
+| 2023 | 0.27 | 0.35 |
+| 2024 | 0.39 | 0.46 |
+| 2025 | 0.63 | 0.90 |
+| 2026 | 0.70 | 1.08 |
+
+- Reference month: median 0.54, P90 0.72, P99 0.90.
+- The registered 0.50 is **below** OANDA's own median spread in 2025–2026. The 0.75 and 1.00 + 0.10 stress rows are therefore the realistic ones for recent data.
+
+### 6. Feed correspondence — outcome of the Part A procedure (full detail: research/36)
+
+| Feed | B0 main (TV 109 / −4.68 / +0.24 / PF 0.87) | B0 alt (TV 103 / −5.87 / −1.16 / PF 0.84) | Consistent (Part A §2.4) |
+|---|---|---|---|
+| bid | 108 / +0.11 / +4.85 / 1.00 (other tie rules: up to 112 / −5.02) | 103 / +0.15 / +4.72 / 1.00 | **no** (Δ net +4.79 R) |
+| **mid** | **109 / −4.680 / +0.237 / 0.8745** | **103 / −5.878 / −1.164 / 0.8388** | **yes**, all four tie rules |
+| ask | 106 / −6.32 / −1.42 / 0.83 (LsRs 105 / −7.52; left-non-strict rules: 0 trades, see research/36 §6) | 101 / −6.57 / −1.81 / 0.82 | **no** (Δ 3 trades, −1.64 R) |
+
+- **Decision branch (a):** exactly one feed is consistent, so **MID** is selected.
+- This agrees with the documentary prior E2. The two pieces of evidence are independent: E2 is documentation, the gate is data.
+- **Tie rule:** all four rules give the identical MID trace on the parity month, so the default (left strict / right non-strict) is kept (Part A §2.3).
+- The tie rule is therefore **not identified** by the reference (research/36 §5).
+- Frozen in `external_lab/results/pine_semantics.json` and `results/parity/parity_reference.json`.

@@ -1,0 +1,107 @@
+{
+ "observations": [
+  {
+   "observation": "first-wave CONTROL net_r",
+   "external": -5.61568,
+   "reported": -5.61,
+   "delta_lo": 0.0007,
+   "delta_hi": 0.0107
+  },
+  {
+   "observation": "first-wave CONTROL gross_r",
+   "external": -1.09372,
+   "reported": -1.09,
+   "delta_lo": -0.0013,
+   "delta_hi": 0.0087
+  },
+  {
+   "observation": "first-wave CONTROL max_dd",
+   "external": 12.59642,
+   "reported": 12.59,
+   "delta_lo": 0.0014,
+   "delta_hi": 0.0114
+  },
+  {
+   "observation": "first-wave A net_r",
+   "external": -3.8997,
+   "reported": -3.9,
+   "delta_lo": -0.0053,
+   "delta_hi": 0.0047
+  },
+  {
+   "observation": "first-wave A gross_r",
+   "external": 0.74644,
+   "reported": 0.75,
+   "delta_lo": -0.0014,
+   "delta_hi": 0.0086
+  },
+  {
+   "observation": "first-wave A max_dd",
+   "external": 10.91614,
+   "reported": 10.91,
+   "delta_lo": 0.0011,
+   "delta_hi": 0.0111
+  },
+  {
+   "observation": "first-wave E net_r",
+   "external": -4.7402,
+   "reported": -4.74,
+   "delta_lo": -0.0048,
+   "delta_hi": 0.0052
+  },
+  {
+   "observation": "first-wave E gross_r",
+   "external": -0.28051,
+   "reported": -0.28,
+   "delta_lo": -0.0045,
+   "delta_hi": 0.0055
+  },
+  {
+   "observation": "first-wave E max_dd",
+   "external": 12.69663,
+   "reported": 12.69,
+   "delta_lo": 0.0016,
+   "delta_hi": 0.0116
+  },
+  {
+   "observation": "first-wave AE net_r",
+   "external": -3.02422,
+   "reported": -3.02,
+   "delta_lo": -0.0008,
+   "delta_hi": 0.0092
+  },
+  {
+   "observation": "B0 main net_r",
+   "external": -4.68004,
+   "reported": -4.68,
+   "delta_lo": -0.005,
+   "delta_hi": 0.005
+  },
+  {
+   "observation": "B0 main gross_r",
+   "external": 0.23688,
+   "reported": 0.24,
+   "delta_lo": -0.0019,
+   "delta_hi": 0.0081
+  },
+  {
+   "observation": "B0 alt net_r",
+   "external": -5.87808,
+   "reported": -5.87,
+   "delta_lo": 0.0031,
+   "delta_hi": 0.0131
+  },
+  {
+   "observation": "B0 alt gross_r",
+   "external": -1.16376,
+   "reported": -1.16,
+   "delta_lo": -0.0012,
+   "delta_hi": 0.0088
+  }
+ ],
+ "joint_delta_R": [
+  0.0031,
+  0.0047
+ ],
+ "nonempty": true
+}

@@ -1,0 +1,122 @@
+{
+ "rule": "research/35 Part A \u00a72.5",
+ "per_feed": {
+  "ask": {
+   "consistent_any": false,
+   "consistent_default_tie": false,
+   "consistent_ties": [],
+   "main_exact_any": false,
+   "alt_exact_any": false,
+   "best": {
+    "D": 20.5213,
+    "tie": "LsRn",
+    "data_end_utc": "2026-09-29T12:30Z",
+    "main": {
+     "trades": 106,
+     "net_r": -6.3202,
+     "gross_r": -1.4233,
+     "net_exp": -0.0596,
+     "gross_exp": -0.0134,
+     "net_pf": 0.8319,
+     "entered": 106,
+     "open_at_end": false,
+     "ambiguous": 0,
+     "skip_busy": 0
+    },
+    "alt": {
+     "trades": 101,
+     "net_r": -6.5696,
+     "gross_r": -1.8133,
+     "net_exp": -0.065,
+     "gross_exp": -0.018,
+     "net_pf": 0.8218,
+     "entered": 101,
+     "open_at_end": false,
+     "ambiguous": 0,
+     "skip_busy": 0
+    }
+   }
+  },
+  "bid": {
+   "consistent_any": false,
+   "consistent_default_tie": false,
+   "consistent_ties": [],
+   "main_exact_any": false,
+   "alt_exact_any": false,
+   "best": {
+    "D": 15.3507,
+    "tie": "LsRs",
+    "data_end_utc": "2026-09-29T13:10Z",
+    "main": {
+     "trades": 112,
+     "net_r": -5.0194,
+     "gross_r": -0.1636,
+     "net_exp": -0.0448,
+     "gross_exp": -0.0015,
+     "net_pf": 0.8664,
+     "entered": 112,
+     "open_at_end": false,
+     "ambiguous": 1,
+     "skip_busy": 0
+    },
+    "alt": {
+     "trades": 107,
+     "net_r": -4.9789,
+     "gross_r": -0.2889,
+     "net_exp": -0.0465,
+     "gross_exp": -0.0027,
+     "net_pf": 0.8645,
+     "entered": 107,
+     "open_at_end": false,
+     "ambiguous": 1,
+     "skip_busy": 0
+    }
+   }
+  },
+  "mid": {
+   "consistent_any": true,
+   "consistent_default_tie": true,
+   "consistent_ties": [
+    "LnRn",
+    "LnRs",
+    "LsRn",
+    "LsRs"
+   ],
+   "main_exact_any": true,
+   "alt_exact_any": false,
+   "best": {
+    "D": 0.05,
+    "tie": "LnRs",
+    "data_end_utc": "2026-09-29T13:10Z",
+    "main": {
+     "trades": 109,
+     "net_r": -4.68,
+     "gross_r": 0.2369,
+     "net_exp": -0.0429,
+     "gross_exp": 0.0022,
+     "net_pf": 0.8745,
+     "entered": 109,
+     "open_at_end": false,
+     "ambiguous": 1,
+     "skip_busy": 0
+    },
+    "alt": {
+     "trades": 103,
+     "net_r": -5.8781,
+     "gross_r": -1.1638,
+     "net_exp": -0.0571,
+     "gross_exp": -0.0113,
+     "net_pf": 0.8388,
+     "entered": 103,
+     "open_at_end": false,
+     "ambiguous": 1,
+     "skip_busy": 0
+    }
+   }
+  }
+ },
+ "selected": "mid",
+ "branch": "a: exactly one feed consistent",
+ "tie": "LsRn",
+ "tie_reason": "default kept: all tie rules consistent on the parity month"
+}
