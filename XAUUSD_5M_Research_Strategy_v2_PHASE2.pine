@@ -314,7 +314,8 @@ const string PG_SUM  = "SUMMARY"
 const string PG_SIDE = "BUY vs SELL"
 const string PG_BKT  = "BUCKETS (BUY | SELL)"
 const string PG_CHG  = "CHANGED TRADES vs CONTROL"
-string iPage = input.string(PG_AUTO, "Statistics page", options = [PG_AUTO, PG_SUM, PG_SIDE, PG_BKT, PG_CHG], group = G_EXP,
+const string PG_TRC  = "TRADE TRACE"
+string iPage = input.string(PG_AUTO, "Statistics page", options = [PG_AUTO, PG_SUM, PG_SIDE, PG_BKT, PG_CHG, PG_TRC], group = G_EXP,
      tooltip = "AUTO = SUMMARY (DIAGNOSTIC CONTROL: BUY vs SELL). Pages only change what is displayed.")
 const int SHIFT_BARS = 12   // a removed and an introduced TRADE of the same side within 12 bars are reported as "shifted" (descriptive)
 
@@ -513,6 +514,17 @@ type TRec
     float  trigShift           // d x (broken level edge - pre-cluster pivot) (price; >0 = trigger moved further)
     int    memAge = na         // A: bars from the flipped level's break to this breakout
     int    memOrig = 0
+    // parity trace fields (display only)
+    float  lvl
+    float  trg
+    float  zTop
+    float  zBot
+    float  tp1P
+    float  tp2P
+    int    fillTime = na
+    float  fillPx = na
+    int    exitTime = na
+    float  exitPx = na
     // outcome (filled at booking)
     int    code = 0
     float  net = na
@@ -874,7 +886,8 @@ f_mkRec(Eng e, int d0, bool isNew) =>
          boRtc = e.setRtcBar - e.setConfBar, h1 = f_align(d0, h1Code), m15 = f_align(d0, m15Code),
          vol = f_volB(), sess = f_sessB(), age = e.setAge, tests = e.setTests, clust = e.setClust,
          members = e.setMembers, clW = e.setClW, trigShift = d0 * (e.setLevel - nz(e.setAnchor, e.setLevel)),
-         memAge = mAge, memOrig = e.setMemOrig)
+         memAge = mAge, memOrig = e.setMemOrig,
+         lvl = e.setLevel, trg = e.setTrig, zTop = e.setZoneTop, zBot = e.setZoneBot, tp1P = e.setTp1, tp2P = e.setTp2)
 
 // Compact diagnostic string written into the ENTRY order comment (visible in List of Trades / CSV export).
 // Format: BUY RTC or SELL RTC|origin|NEW or CMN|stop <price>|tgt <price>|<target type>|q<bars BO->RTC>|h<1H>|m<15M>|v<vol>|s<session>|a<level age>|k<prior tests>[|c<members>w<cluster width>][|ma<memory age>]
@@ -1487,6 +1500,9 @@ if barstate.isconfirmed
         tMfeP     := 0.0
         tTp1Hit   := false
         tPhase    := 2
+        if not na(tRec)
+            tRec.fillTime := time      // parity trace only (display)
+            tRec.fillPx   := open
         if tRisk <= 0
             // opened at/beyond the stop: TradingView's stop order fills at this open; 1R is undefined
             exCode := EX_GAPSTOP
@@ -1568,6 +1584,8 @@ if barstate.isconfirmed
                 tRec.net := gross - costR
                 tRec.bars := bar_index - tEntryBar
                 tRec.risk := tRisk
+                tRec.exitTime := time      // parity trace only (display)
+                tRec.exitPx := exPx
                 tRec.tp1 := tTp1Hit
                 tRec.mae := maeR
                 tRec.mfe := mfeR
@@ -1593,6 +1611,8 @@ if barstate.isconfirmed
             array.push(lgNew, tNew)
             if not na(tRec)
                 tRec.code := EX_GAPSTOP
+                tRec.exitTime := time
+                tRec.exitPx := exPx
                 array.push(lgRec, tRec)
             pbCode := EX_GAPSTOP
             pbDir  := tDir
@@ -1760,6 +1780,9 @@ f_bk(array<int> bN, array<float> bS, int b) =>
 f_s(float v, string fmt) =>
     na(v) ? "N/A" : str.tostring(v, fmt)
 
+var table tTrc = table.new(position.top_left, 15, 28, bgcolor = color.new(#131722, 5), frame_color = color.new(#9598A1, 50), frame_width = 1, border_color = color.new(#9598A1, 85), border_width = 1)
+int iTraceFrom = input.int(1, "TRADE TRACE: first trade #", minval = 1, group = G_EXP,
+     tooltip = "Page TRADE TRACE: 25 trades per page of the EXPERIMENT ledger, chronological (display only).")
 var table stats = table.new(position.top_right, 4, 120, bgcolor = color.new(#131722, 5), frame_color = color.new(#9598A1, 50), frame_width = 1, border_color = color.new(#9598A1, 85), border_width = 1)
 
 f_row(int r, string a, string b, string c, string d) =>
@@ -2336,7 +2359,7 @@ if barstate.islast and iShowStats
                     r0 += 1
         f_put(r0, "Note", "Fixed boundaries chosen before results. Small cells are noise; no bucket may become a filter without a new pre-registered test.")
         r0 += 1
-    else
+    else if pageSel == PG_CHG
         // ── changed trades vs the SHADOW CONTROL ledger ──
         f_hdr(r0, "v2 PHASE2 — " + iMode + " — CHANGED TRADES vs SHADOW CONTROL (valid-R trades)", "", "", "")
         r0 += 1
@@ -2379,3 +2402,27 @@ if barstate.islast and iShowStats
             r0 += 1
         f_put(r0, "Note", "Match = same signal bar and side. '(shifted)' = paired with an opposite-list trade of the same side ≤ " + str.tostring(SHIFT_BARS) + " bars away (descriptive).")
         r0 += 1
+    // ── TRADE TRACE (parity debugging; display only — same columns as the DEEP LAB trace) ──
+    if pageSel == PG_TRC
+        table.clear(tTrc, 0, 0, 14, 27)
+        table.cell(tTrc, 0, 0, "TRADE TRACE — PHASE2 " + iMode + " — times UTC; ENTRY = fill at the open after the signal bar", text_color = color.white, bgcolor = #2A2E39, text_size = size.tiny, text_halign = text.align_left)
+        table.merge_cells(tTrc, 0, 0, 14, 0)
+        array<string> ht = array.from("#", "SIGNAL (RTC close)", "SIDE / ORIGIN", "LEVEL", "TRIGGER", "ENTRY ZONE", "STOP", "TP1", "TP2", "ENTRY FILL", "FILL PX", "EXIT", "EXIT TIME / PX", "GROSS R", "NET R")
+        for c = 0 to 14
+            table.cell(tTrc, c, 1, array.get(ht, c), text_color = color.white, bgcolor = #2A2E39, text_size = size.tiny, text_halign = text.align_left)
+        int nT = array.size(lgRec)
+        int i0 = math.min(iTraceFrom, math.max(nT, 1)) - 1
+        int rowT = 2
+        if nT > 0
+            for i = i0 to math.min(nT - 1, i0 + 24)
+                TRec q = array.get(lgRec, i)
+                string xc = q.code == EX_TARGET ? "TARGET" : q.code == EX_STOP ? "STOP" : q.code == EX_THESIS ? "THESIS" : q.code == EX_AMBIG ? "AMBIG" : q.code == EX_ENGINE ? "ENGINE" : q.code == EX_GAPSTOP ? "GAP (excl.)" : "?"
+                array<string> cs = array.from(str.tostring(i + 1), str.format_time(q.sigTime, "MM-dd HH:mm", "UTC"), (q.dir == 1 ? "BUY " : "SELL ") + (q.src == SRC_MEM ? "MEM" : "PIV"),
+                     f_s(q.lvl, "0.00"), f_s(q.trg, "0.00"), f_s(q.zBot, "0.00") + "–" + f_s(q.zTop, "0.00"), f_s(q.stopP, "0.00"), f_s(q.tp1P, "0.00"), f_s(q.tp2P, "0.00"),
+                     na(q.fillTime) ? "—" : str.format_time(q.fillTime, "MM-dd HH:mm", "UTC"), f_s(q.fillPx, "0.00"), xc,
+                     (na(q.exitTime) ? "—" : str.format_time(q.exitTime, "MM-dd HH:mm", "UTC")) + " @ " + f_s(q.exitPx, "0.00"), f_s(q.gross, "0.00"), f_s(q.net, "0.00"))
+                for c = 0 to 14
+                    table.cell(tTrc, c, rowT, array.get(cs, c), text_color = #D1D4DC, text_size = size.tiny, text_halign = text.align_left)
+                rowT += 1
+        table.cell(tTrc, 0, math.min(rowT, 27), "Trades " + str.tostring(nT) + " (incl. gap-excluded) · page #" + str.tostring(i0 + 1) + "–" + str.tostring(math.min(nT, i0 + 25)) + " · change 'TRADE TRACE: first trade #'", text_color = color.white, bgcolor = #2A2E39, text_size = size.tiny, text_halign = text.align_left)
+        table.merge_cells(tTrc, 0, math.min(rowT, 27), 14, math.min(rowT, 27))
