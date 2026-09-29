@@ -1,0 +1,50 @@
+{
+ "family": "E",
+ "xtf": "15M",
+ "grid": {
+  "G_max30": {
+   "max_bars": 30
+  },
+  "G_max60": {
+   "max_bars": 60
+  },
+  "G_max90": {
+   "max_bars": 90
+  },
+  "G_max60_trail2": {
+   "max_bars": 60,
+   "trail": 2.0
+  },
+  "G_max60_trail4": {
+   "max_bars": 60,
+   "trail": 4.0
+  },
+  "G_max60_don10": {
+   "max_bars": 60,
+   "don": 10
+  },
+  "G_max60_don30": {
+   "max_bars": 60,
+   "don": 30
+  }
+ },
+ "dev_frozen": "G_max60",
+ "folds": [
+  [
+   "W1",
+   "2024-01-01T00:00:00Z",
+   "2025-01-01T00:00:00Z"
+  ],
+  [
+   "W2",
+   "2025-01-01T00:00:00Z",
+   "2026-01-01T00:00:00Z"
+  ],
+  [
+   "W3",
+   "2026-01-01T00:00:00Z",
+   "2026-09-29T15:00:00Z"
+  ]
+ ],
+ "selection": "max(train net - 1 SE), n_train >= 60; FLAT if <= 0"
+}
