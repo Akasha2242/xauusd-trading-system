@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "component": "mid",
+  "pine_semantics": {
+   "pivot_left_strict": true,
+   "pivot_right_strict": false
+  },
+  "engine_start_utc": "2020-01-01 23:00",
+  "data_last_bar_utc": "2026-09-29 14:45",
+  "segments": {
+   "first_bar_utc": "2020-01-01T23:00:00Z",
+   "t0_utc": "2020-01-05T23:00:00Z",
+   "p_end_utc": "2026-08-31T00:00:00Z",
+   "dev": [
+    "2020-01-05T23:00:00Z",
+    "2023-12-31T00:00:00Z"
+   ],
+   "val": [
+    "2023-12-31T00:00:00Z",
+    "2025-05-04T00:00:00Z"
+   ],
+   "oos": [
+    "2025-05-04T00:00:00Z",
+    "2026-08-31T00:00:00Z"
+   ],
+   "raw_b1_utc": "2024-01-02T09:12:00Z",
+   "raw_b2_utc": "2025-05-02T04:36:00Z",
+   "rule": "research/23 \u00a73: 60/20/20 of P by calendar time, inner boundaries rounded to the nearest Sunday 00:00 UTC"
+  },
+  "costs": {
+   "spread": 0.5,
+   "slippage": 0.0
+  }
+ },
+ "decisions": {
+  "B0": {
+   "stage": "REJECT",
+   "reject_reasons": [
+    "CONTROL clause: gross expectancy <= 0 over DEV+VAL -> the base logic has no gross edge"
+   ],
+   "rules": {
+    "1 trade count >= 300": true,
+    "2 net exp >= +0.05 DEV+VAL, >= 0 DEV and VAL": false,
+    "3 net PF >= 1.10": false,
+    "5 gross exp >= 2 x avg cost": false,
+    "6 cost stress": false,
+    "7b total net >= 2 x DD": false,
+    "8a halves net >= 0": false,
+    "9a exp w/o best 5 >= 0": false,
+    "10 sides >= -0.05 and >= 30 %": false,
+    "11 pessimistic net exp >= 0": false
+   },
+   "t1_live_touch_allowed": null,
+   "notes": [
+    "B0 is the reference; its PASS/HOLD/REJECT refers to B0 as a stand-alone strategy under the absolute research/23 \u00a76 rules (relative rules N/A)."
+   ]
+  },
+  "T1": {
+   "stage": "REJECT",
+   "reject_reasons": [
+    "dR vs B0 < 0 in DEV+VAL",
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "rules": {
+    "1 trade count >= 300 (cand & B0, DEV+VAL)": true,
+    "2 net exp >= +0.05 DEV+VAL, >= 0 DEV and VAL": false,
+    "3 net PF >= 1.10 DEV+VAL": false,
+    "4 dR > 0 in DEV and VAL, z >= 2.6 DEV+VAL": false,
+    "5 gross exp >= 2 x avg cost": false,
+    "6 cost stress (0.75 >= 0; 1.00+0.10 >= -0.02; breakeven spread >= 0.80)": false,
+    "7 DD <= 1.1 x B0 DD and total net >= 2 x DD": false,
+    "8 halves net >= 0 and dR >= 0 in both halves": false,
+    "9 exp w/o best 5 >= 0 and dR > 0 after removing 5 largest positive diffs": false,
+    "10 BUY/SELL stability": false,
+    "11 pessimistic (AMBIG = stop) net exp >= 0": false,
+    "12 fill-model sensitivity": null
+   },
+   "t1_live_touch_allowed": false,
+   "notes": [
+    "research/30 \u00a72: TOUCH may remain the live default only if dR(T1-B0) >= 0 in DEV and VAL, z > -1.0 and net exp at spread 0.75 is not worse than B0; otherwise revert to 5M close rejection."
+   ]
+  },
+  "T2": {
+   "stage": "REJECT",
+   "reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "rules": {
+    "1 trade count >= 300 (cand & B0, DEV+VAL)": true,
+    "2 net exp >= +0.05 DEV+VAL, >= 0 DEV and VAL": false,
+    "3 net PF >= 1.10 DEV+VAL": false,
+    "4 dR > 0 in DEV and VAL, z >= 2.6 DEV+VAL": true,
+    "5 gross exp >= 2 x avg cost": false,
+    "6 cost stress (0.75 >= 0; 1.00+0.10 >= -0.02; breakeven spread >= 0.80)": false,
+    "7 DD <= 1.1 x B0 DD and total net >= 2 x DD": false,
+    "8 halves net >= 0 and dR >= 0 in both halves": false,
+    "9 exp w/o best 5 >= 0 and dR > 0 after removing 5 largest positive diffs": false,
+    "10 BUY/SELL stability": false,
+    "11 pessimistic (AMBIG = stop) net exp >= 0": false,
+    "12 fill-model sensitivity": null
+   },
+   "t1_live_touch_allowed": null,
+   "notes": [
+    "halves: {'split_bar': 202415, 'v_half1': -142.9447139851696, 'v_half2': -112.01832775718186, 'dR_half1': 271.80013438426033, 'dR_half2': 109.1082330623829}"
+   ]
+  },
+  "T3": {
+   "stage": "REJECT",
+   "reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "rules": {
+    "1 trade count >= 300 (cand & B0, DEV+VAL)": true,
+    "2 net exp >= +0.05 DEV+VAL, >= 0 DEV and VAL": false,
+    "3 net PF >= 1.10 DEV+VAL": false,
+    "4 dR > 0 in DEV and VAL, z >= 2.6 DEV+VAL": true,
+    "5 gross exp >= 2 x avg cost": false,
+    "6 cost stress (0.75 >= 0; 1.00+0.10 >= -0.02; breakeven spread >= 0.80)": false,
+    "7 DD <= 1.1 x B0 DD and total net >= 2 x DD": false,
+    "8 halves net >= 0 and dR >= 0 in both halves": false,
+    "9 exp w/o best 5 >= 0 and dR > 0 after removing 5 largest positive diffs": false,
+    "10 BUY/SELL stability": false,
+    "11 pessimistic (AMBIG = stop) net exp >= 0": false,
+    "12 fill-model sensitivity": null,
+    "T3 net exp at 1.00+0.10 improves vs B0": true,
+    "T3 no side worse by more than 1 SE": true
+   },
+   "t1_live_touch_allowed": null,
+   "notes": [
+    "halves: {'split_bar': 198400, 'v_half1': -388.51358779312966, 'v_half2': -215.81501231983358, 'dR_half1': 22.841415524009903, 'dR_half2': 8.701393552021244}"
+   ]
+  },
+  "T4": {
+   "stage": "REJECT",
+   "reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "rules": {
+    "1 trade count >= 300 (cand & B0, DEV+VAL)": true,
+    "2 net exp >= +0.05 DEV+VAL, >= 0 DEV and VAL": false,
+    "3 net PF >= 1.10 DEV+VAL": false,
+    "4 dR > 0 in DEV and VAL, z >= 2.6 DEV+VAL": false,
+    "5 gross exp >= 2 x avg cost": false,
+    "6 cost stress (0.75 >= 0; 1.00+0.10 >= -0.02; breakeven spread >= 0.80)": false,
+    "7 DD <= 1.1 x B0 DD and total net >= 2 x DD": false,
+    "8 halves net >= 0 and dR >= 0 in both halves": false,
+    "9 exp w/o best 5 >= 0 and dR > 0 after removing 5 largest positive diffs": false,
+    "10 BUY/SELL stability": false,
+    "11 pessimistic (AMBIG = stop) net exp >= 0": false,
+    "12 fill-model sensitivity": null
+   },
+   "t1_live_touch_allowed": null,
+   "notes": [
+    "halves: {'split_bar': 197772, 'v_half1': -329.698421730371, 'v_half2': -215.19113024954643, 'dR_half1': 91.71247347337447, 'dR_half2': -0.730616264297538}"
+   ]
+  },
+  "T5": {
+   "stage": "REJECT",
+   "reject_reasons": [
+    "gross expectancy <= 0 in DEV+VAL"
+   ],
+   "rules": {
+    "1 trade count >= 300 (cand & B0, DEV+VAL)": true,
+    "2 net exp >= +0.05 DEV+VAL, >= 0 DEV and VAL": false,
+    "3 net PF >= 1.10 DEV+VAL": false,
+    "4 dR > 0 in DEV and VAL, z >= 2.6 DEV+VAL": true,
+    "5 gross exp >= 2 x avg cost": false,
+    "6 cost stress (0.75 >= 0; 1.00+0.10 >= -0.02; breakeven spread >= 0.80)": false,
+    "7 DD <= 1.1 x B0 DD and total net >= 2 x DD": false,
+    "8 halves net >= 0 and dR >= 0 in both halves": false,
+    "9 exp w/o best 5 >= 0 and dR > 0 after removing 5 largest positive diffs": false,
+    "10 BUY/SELL stability": false,
+    "11 pessimistic (AMBIG = stop) net exp >= 0": false,
+    "12 fill-model sensitivity": null
+   },
+   "t1_live_touch_allowed": null,
+   "notes": [
+    "halves: {'split_bar': 199209, 'v_half1': -386.70771612192806, 'v_half2': -174.79774348626805, 'dR_half1': 23.201879797513755, 'dR_half2': 51.16406978328453}"
+   ]
+  }
+ }
+}

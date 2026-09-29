@@ -164,3 +164,105 @@
 3. **T4's DEV improvement (z +3.0) reverses sign on VAL.**
 4. **T3 and T5 are positive on both DEV and VAL.** T2 is positive in ΔR on both, but through fewer trades, not better trades on VAL.
 5. **Every variant has negative net expectancy on VAL.**
+
+
+---
+
+## PART B — Registered DEV+VAL decision (research/23 §6 with z 2.6 from research/30 §0; research/34 §4)
+
+**How it was produced.**
+- Stage `devval` of the runner re-derived the DEV and VAL runs and **refused to proceed unless they were byte-identical** to the committed `DEV_metrics.csv` / `VAL_metrics.csv`. They were.
+- It then pooled DEV+VAL as the union of the two segment runs (research/34 §4 #5) and applied the pre-registered rules from `xlab/analysis/rules.py` (unchanged since session 1).
+- Written to `external_lab/results/decision_devval.json` and committed **before** OOS.
+
+### B1. DEV+VAL pooled metrics
+
+| Variant | Trades (B / S) | Net exp | Gross exp | Net ΣR | Gross ΣR | Net PF | Max DD R | Win % | Avg win / loss | Halves exp | SE | t |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B0 BASE CLOSE | 4060 (2142 / 1918) | −0.1566 | −0.0413 | −635.9 | −167.7 | 0.662 | 638.5 | 38.9 | +0.786 / −0.758 | −0.208 / −0.106 | 0.0144 | −10.91 |
+| T1 TOUCH | 4234 (2218 / 2016) | −0.1636 | −0.0441 | −692.9 | −186.8 | 0.649 | 695.8 | 37.4 | +0.808 / −0.745 | −0.211 / −0.116 | 0.0142 | −11.56 |
+| T2 REJ + CONT | 1727 (929 / 798) | −0.1476 | −0.0473 | −255.0 | −81.6 | 0.661 | 256.6 | 43.8 | +0.657 / −0.776 | −0.166 / −0.130 | 0.0208 | −7.10 |
+| T3 ROLLOVER EXCL | 3936 (2069 / 1867) | −0.1535 | −0.0389 | −604.3 | −153.0 | 0.666 | 604.3 | 39.1 | +0.784 / −0.755 | −0.197 / −0.110 | 0.0145 | −10.55 |
+| T4 TIME STOP | 4060 (2142 / 1918) | −0.1342 | −0.0189 | −544.9 | −76.7 | 0.598 | 547.3 | 34.5 | +0.580 / −0.510 | −0.162 / −0.106 | 0.0114 | −11.74 |
+| T5 CALENDAR LEVELS | 4070 (2143 / 1927) | −0.1380 | −0.0221 | −561.5 | −89.9 | 0.700 | 570.4 | 39.5 | +0.815 / −0.759 | −0.190 / −0.086 | 0.0147 | −9.37 |
+
+| Variant | ΔR vs B0 | Δ exp | SEΔ | zΔ | Introduced (n / ΣR) | Removed (n / ΣR) | Changed common (n / ΔR) | ΔR w/o best-5 diffs |
+|---|---|---|---|---|---|---|---|---|
+| T1 | −57.0 | −0.0070 | 20.7 | −2.76 | 342 / −80.6 | 168 / −23.6 | 0 / +0.0 | −77.4 |
+| T2 | +380.9 | +0.0090 | 58.3 | +6.54 | 0 / +0.0 | 2333 / −607.2 | 1721 / −226.3 | +379.8 |
+| T3 | +31.5 | +0.0031 | 10.2 | +3.10 | 0 / +0.0 | 124 / −31.5 | 0 / +0.0 | +31.5 |
+| T4 | +91.0 | +0.0224 | 38.8 | +2.34 | 0 / +0.0 | 0 / +0.0 | 1802 / +91.0 | +82.8 |
+| T5 | +74.4 | +0.0187 | 25.9 | +2.87 | 387 / +13.6 | 377 / −57.7 | 40 / +3.1 | +50.6 |
+
+### B2. Cost stress (DEV+VAL)
+
+| Variant | BASE 0.50/0.00 | STRESS 0.75/0.00 | HIGHER 1.00/0.10 |
+|---|---|---|---|
+| B0 | −0.1566 (ΣR −635.9, PF 0.662) | −0.2143 (ΣR −870.0, PF 0.570) | −0.3089 (ΣR −1254.3, PF 0.452) |
+| T1 | −0.1636 (ΣR −692.9, PF 0.649); ΔR −57.0, z −2.76 | −0.2234 (ΣR −945.9, PF 0.557); ΔR −75.9, z −3.66 | −0.3221 (ΣR −1363.8, PF 0.439); ΔR −109.4, z −5.19 |
+| T2 | −0.1476 (ΣR −255.0, PF 0.661); ΔR +380.9, z +6.54 | −0.1978 (ΣR −341.6, PF 0.574); ΔR +528.3, z +9.04 | −0.2792 (ΣR −482.1, PF 0.461); ΔR +772.2, z +12.98 |
+| T3 | −0.1535 (ΣR −604.3, PF 0.666); ΔR +31.5, z +3.10 | −0.2109 (ΣR −830.0, PF 0.574); ΔR +40.0, z +3.91 | −0.3050 (ΣR −1200.4, PF 0.455); ΔR +53.9, z +5.18 |
+| T4 | −0.1342 (ΣR −544.9, PF 0.598); ΔR +91.0, z +2.34 | −0.1919 (ΣR −779.0, PF 0.487); ΔR +91.0, z +2.34 | −0.2900 (ΣR −1177.6, PF 0.354); ΔR +76.7, z +1.94 |
+| T5 | −0.1380 (ΣR −561.5, PF 0.700); ΔR +74.4, z +2.87 | −0.1959 (ΣR −797.3, PF 0.604); ΔR +72.7, z +2.79 | −0.2909 (ΣR −1183.8, PF 0.480); ΔR +70.5, z +2.66 |
+
+### B3. The DEV-and-VAL clauses, checked in each segment SEPARATELY
+
+A strong DEV result does not compensate for VAL.
+
+| Variant | Rule 2: net exp DEV ≥ 0 | Rule 2: net exp VAL ≥ 0 | Rule 2: net exp DEV+VAL ≥ +0.05 | Rule 4: ΔR DEV > 0 | Rule 4: ΔR VAL > 0 | Rule 4: zΔ DEV+VAL ≥ 2.6 | REJECT clause: gross exp DEV+VAL > 0 |
+|---|---|---|---|---|---|---|---|
+| B0 | −0.1961 ✗ | −0.0686 ✗ | −0.1566 ✗ | — | — | — | −0.0413 ✗ REJECT |
+| T1 | −0.2012 ✗ | −0.0803 ✗ | −0.1636 ✗ | −37.5 ✗ | −19.5 ✗ | −2.76 ✗ | −0.0441 ✗ REJECT |
+| T2 | −0.1753 ✗ | −0.0905 ✗ | −0.1476 ✗ | +345.7 ✓ | +35.2 ✓ | +6.54 ✓ | −0.0473 ✗ REJECT |
+| T3 | −0.1923 ✗ | −0.0666 ✗ | −0.1535 ✗ | +26.2 ✓ | +5.4 ✓ | +3.10 ✓ | −0.0389 ✗ REJECT |
+| T4 | −0.1613 ✗ | −0.0738 ✗ | −0.1342 ✗ | +97.5 ✓ | −6.5 ✗ | +2.34 ✗ | −0.0189 ✗ REJECT |
+| T5 | −0.1774 ✗ | −0.0509 ✗ | −0.1380 ✗ | +52.8 ✓ | +21.6 ✓ | +2.87 ✓ | −0.0221 ✗ REJECT |
+
+### B4. Registered decision
+
+| Variant | Registered DEV+VAL stage | REJECT reason(s) | Rules passed | Progress rules failed |
+|---|---|---|---|---|
+| **B0** | **REJECT** | CONTROL clause: gross expectancy <= 0 over DEV+VAL -> the base logic has no gross edge | 1 | 9 |
+| **T1** | **REJECT** | dR vs B0 < 0 in DEV+VAL; gross expectancy <= 0 in DEV+VAL | 1 | 10 |
+| **T2** | **REJECT** | gross expectancy <= 0 in DEV+VAL | 1, 4 | 9 |
+| **T3** | **REJECT** | gross expectancy <= 0 in DEV+VAL | 1, 4, T3, T3 | 9 |
+| **T4** | **REJECT** | gross expectancy <= 0 in DEV+VAL | 1 | 10 |
+| **T5** | **REJECT** | gross expectancy <= 0 in DEV+VAL | 1, 4 | 9 |
+
+- The full rule-by-rule table is in `decision_devval.json`.
+- Rule 12 (fill model) is N/A (research/34 §4 #9).
+
+**T1 live-default clause (research/30 §2).** TOUCH may remain the live default only if all three hold:
+- ΔR(T1 − B0) ≥ 0 in DEV **and** VAL: actual −37.5 / −19.5 ✗;
+- zΔ > −1.0: actual −2.76 ✗;
+- net expectancy at spread 0.75 not worse than B0: actual −0.2234 vs −0.2143 ✗.
+
+→ **`t1_live_touch_allowed = false`. The live default must be the 5M CLOSED-CANDLE REJECTION.**
+
+**T3 extra clauses.** Net expectancy at 1.00 + 0.10 improves vs B0 ✓, and no side is worse by more than 1 SE ✓. It is still rejected by the gross-expectancy clause.
+
+**Combination rule.** Not applicable. No variants are combined (research/30 §13).
+
+**§12 descriptive-to-rule gate** (`DEVVAL_s12_gate_B0.csv`). **0 cells** meet ≥ 30 trades, |z| > 2 and the same sign in DEV and VAL. No bucket becomes a new test.
+
+### B5. Reading (FACT / REGISTERED DECISION / HYPOTHESIS)
+
+**FACT**
+- B0 (the PHASE2 A+E logic) has **no gross edge** on 4 060 DEV+VAL trades:
+  - gross −0.041 R / trade, net −0.157 R / trade, PF 0.66;
+  - net-negative in DEV, in VAL, in both halves, on both sides, and at every cost level.
+- T2, T3 and T5 improve on B0 in **both** DEV and VAL, and their pooled zΔ ≥ 2.6: T2 +6.54, T3 +3.10, T5 +2.87.
+  - Each of them still has negative gross and net expectancy.
+  - T2's gain is almost entirely from trading 57 % fewer signals.
+- T4's improvement is DEV-only (VAL ΔR −6.5), pooled z +2.34 < 2.6.
+- T1 is worse than B0 in DEV and VAL (pooled z −2.76).
+
+**REGISTERED DECISION (locked here, before OOS)**
+- **B0 REJECT** (CONTROL clause: no gross edge).
+- **T1 REJECT.**
+- **T2, T3, T4, T5 REJECT** (research/23 §6: gross expectancy ≤ 0 in DEV+VAL).
+- None progresses to OOS confirmation.
+- Under research/23 §6 a REJECT is final and OOS cannot change it. OOS is still run **once** (research/39), as the registered run order requires, to report the untouched-segment facts.
+
+**HYPOTHESIS (for future, separately pre-registered work only; not acted on)**
+- The relative effects of T3 (skip 16:30–18:29 NY signals) and T5 (calendar levels) are the same sign in DEV and VAL. They could matter on a base logic that has a gross edge; on this base they cannot make it tradeable.
