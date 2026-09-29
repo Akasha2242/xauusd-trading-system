@@ -498,6 +498,16 @@ type TRec
     int    s5
     float  stop
     float  target
+    // parity trace fields (display only)
+    float  tp1
+    float  tp2
+    float  level
+    float  trig
+    float  zTop
+    float  zBot
+    int    fillTime = na
+    float  fillPx = na
+    int    exitTime = na
     int    code = 0
     float  net = na
     float  gross = na
@@ -1418,11 +1428,13 @@ const string V4 = "T4 TIME STOP"
 const string V5 = "T5 CALENDAR LEVELS"
 
 const string G_LAB = "DEEP LAB"
-string iPage    = input.string("ALL", "Tables", options = ["ALL", "MAIN", "DIAGNOSTICS", "WALK-AWAY"], group = G_LAB,
+string iPage    = input.string("ALL", "Tables", options = ["ALL", "MAIN", "DIAGNOSTICS", "WALK-AWAY", "TRADE TRACE"], group = G_LAB,
      tooltip = "ALL: MAIN top-right, DIAGNOSTICS bottom-left, WALK-AWAY bottom-right. Pick one page if they overlap on your screen.")
 string iOrd     = input.string(V0, "TradingView orders follow ledger", options = [V0, V1, V2, V3, V4, V5], group = G_LAB,
      tooltip = "Only changes the Strategy Tester's own orders. All six ledgers always run in parallel.")
-string iDiagV   = input.string(V0, "Diagnostics / walk-away tables for", options = [V0, V1, V2, V3, V4, V5], group = G_LAB)
+string iDiagV   = input.string(V0, "Diagnostics / walk-away / trace tables for", options = [V0, V1, V2, V3, V4, V5], group = G_LAB)
+int    iTraceFrom = input.int(1, "TRADE TRACE: first trade #", minval = 1, group = G_LAB,
+     tooltip = "Parity trace (page TRADE TRACE): 25 trades per page, chronological. Compare with the PHASE2 Strategy Tester List of Trades.")
 string iParMode = input.string("AUTO", "Baseline parity check", options = ["AUTO", "ALWAYS", "OFF"], group = G_LAB,
      tooltip = "AUTO: checked when the backtest window equals the reference window (±1 day) and costs are 0.50 / 0.00.")
 int    iParStart = input.time(timestamp("31 Aug 2026 00:00 +0000"), "Parity reference start", group = G_LAB)
@@ -1452,7 +1464,8 @@ f_mkRec(Eng e, int d0) =>
     TRec.new(key = bar_index * 2 + (d0 == 1 ? 1 : 0), sigTime = time, dir = d0, src = e.setSrc, sess = f_sessB(nyMin),
          rng = e.x.bRng, body = e.x.bBody, loc = e.x.bLoc, beyond = e.x.bBeyond, gap = e.x.bGap, cr = e.x.bCR, vrB = e.x.bVR,
          vrS = atrAvg1 > 0 ? atr1 / atrAvg1 : na, h1 = f_align(d0, h1Code), m15 = f_align(d0, m15Code), s5 = f_align(d0, f_s5()),
-         stop = e.setInv, target = na(e.setTp2) ? e.setTp1 : e.setTp2)
+         stop = e.setInv, target = na(e.setTp2) ? e.setTp1 : e.setTp2,
+         tp1 = e.setTp1, tp2 = e.setTp2, level = e.setLevel, trig = e.setTrig, zTop = e.setZoneTop, zBot = e.setZoneBot)
 
 f_open(Led l, int d0, float stp, float tgt, TRec r, float qref) =>
     l.phase   := 1
@@ -1480,6 +1493,10 @@ f_led(Led l, Eng e, bool sigL, bool sigS) =>
         l.risk     := l.dir * (l.entry - l.stop)
         l.mfe      := 0.0
         l.phase    := 2
+        if not na(l.rec)
+            TRec rf = l.rec
+            rf.fillTime := time        // parity trace only
+            rf.fillPx   := open
         if l.risk <= 0
             code := EX_GAPSTOP
             px   := open
@@ -1529,6 +1546,7 @@ f_led(Led l, Eng e, bool sigL, bool sigS) =>
             r.code    := code
             r.exitBar := bar_index
             r.exitPx  := px
+            r.exitTime := time
             if code != EX_GAPSTOP and l.risk > 0
                 float g = l.dir * (px - l.entry) / l.risk
                 r.gross := g
@@ -1844,6 +1862,7 @@ const color TB_GRN = #089981
 
 var table tMain = table.new(position.top_right, 12, 34, bgcolor = color.new(TB_BG, 5), frame_color = color.new(TB_DIM, 50), frame_width = 1, border_color = color.new(TB_DIM, 85), border_width = 1)
 var table tDiag = table.new(position.bottom_left, 10, 44, bgcolor = color.new(TB_BG, 5), frame_color = color.new(TB_DIM, 50), frame_width = 1, border_color = color.new(TB_DIM, 85), border_width = 1)
+var table tTrace = table.new(position.top_left, 15, 28, bgcolor = color.new(#131722, 5), frame_color = color.new(#9598A1, 50), frame_width = 1, border_color = color.new(#9598A1, 85), border_width = 1)
 var table tWalk = table.new(position.bottom_right, 11, 12, bgcolor = color.new(TB_BG, 5), frame_color = color.new(TB_DIM, 50), frame_width = 1, border_color = color.new(TB_DIM, 85), border_width = 1)
 
 f_hdrRow(table t, int r, int ncol, string a) =>
@@ -2059,6 +2078,39 @@ if drawTables
                 rrw := row
 
     // ── WALK-AWAY (D4; analysis only) ──
+    // ── TRADE TRACE (parity debugging; display only) ──
+    if iPage == "TRADE TRACE"
+        table.clear(tTrace, 0, 0, 14, 27)
+        f_hdrRow(tTrace, 0, 15, "TRADE TRACE — " + iDiagV + " — times UTC; ENTRY = fill at the open after the signal bar (compare with the PHASE2 List of Trades)")
+        array<string> ht = array.from("#", "SIGNAL (RTC close)", "SIDE / ORIGIN", "LEVEL", "TRIGGER", "ENTRY ZONE", "STOP", "TP1", "TP2", "ENTRY FILL", "FILL PX", "EXIT", "EXIT TIME / PX", "GROSS R", "NET R")
+        for c = 0 to 14
+            f_cell(tTrace, c, 1, array.get(ht, c), color.white, TB_HDR)
+        int nT = array.size(LD.recs)
+        int i0 = math.min(iTraceFrom, math.max(nT, 1)) - 1
+        int rowT = 2
+        if nT > 0
+            for i = i0 to math.min(nT - 1, i0 + 24)
+                TRec q = array.get(LD.recs, i)
+                string org = q.src == SRC_MEM ? "MEM" : q.src == SRC_PDH ? "PDH" : q.src == SRC_PDL ? "PDL" : q.src == SRC_PWH ? "PWH" : q.src == SRC_PWL ? "PWL" : q.src == SRC_ASH ? "ASH" : q.src == SRC_ASL ? "ASL" : "PIV"
+                string xc = q.code == EX_TARGET ? "TARGET" : q.code == EX_STOP ? "STOP" : q.code == EX_THESIS ? "THESIS" : q.code == EX_AMBIG ? "AMBIG" : q.code == EX_ENGINE ? "ENGINE" : q.code == EX_GAPSTOP ? "GAP (excl.)" : q.code == EX_TIME ? "TIME" : "?"
+                f_cell(tTrace, 0, rowT, str.tostring(i + 1), TB_TXT, TB_BG)
+                f_cell(tTrace, 1, rowT, str.format_time(q.sigTime, "MM-dd HH:mm", "UTC"), TB_TXT, TB_BG)
+                f_cell(tTrace, 2, rowT, (q.dir == 1 ? "BUY " : "SELL ") + org, TB_TXT, TB_BG)
+                f_cell(tTrace, 3, rowT, f_s(q.level, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 4, rowT, f_s(q.trig, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 5, rowT, f_s(q.zBot, "0.00") + "–" + f_s(q.zTop, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 6, rowT, f_s(q.stop, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 7, rowT, f_s(q.tp1, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 8, rowT, f_s(q.tp2, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 9, rowT, na(q.fillTime) ? "—" : str.format_time(q.fillTime, "MM-dd HH:mm", "UTC"), TB_TXT, TB_BG)
+                f_cell(tTrace, 10, rowT, f_s(q.fillPx, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 11, rowT, xc, TB_TXT, TB_BG)
+                f_cell(tTrace, 12, rowT, (na(q.exitTime) ? "—" : str.format_time(q.exitTime, "MM-dd HH:mm", "UTC")) + " @ " + f_s(q.exitPx, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 13, rowT, f_s(q.gross, "0.00"), TB_TXT, TB_BG)
+                f_cell(tTrace, 14, rowT, f_s(q.net, "0.00"), TB_TXT, TB_BG)
+                rowT += 1
+        f_hdrRow(tTrace, math.min(rowT, 27), 15, "Trades " + str.tostring(nT) + " (incl. gap-excluded) · page shows #" + str.tostring(i0 + 1) + "–" + str.tostring(math.min(nT, i0 + 25)) + " · change 'TRADE TRACE: first trade #' for the next page")
+
     if iPage == "ALL" or iPage == "WALK-AWAY"
         table.clear(tWalk, 0, 0, 10, 11)
         f_hdrRow(tWalk, 0, 11, "WALK-AWAY — " + iDiagV + " — R after exit in the TRADE's direction (analysis only; unfinished windows = PENDING)")
