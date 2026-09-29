@@ -121,9 +121,10 @@ int    iAtrLen   = input.int(14, "ATR length", minval = 1, group = G_VOL)
 // ────────────────────
 // INPUTS — BACKTEST (research layer only; not part of the indicator)
 // ────────────────────
-int   iStartT   = input.time(timestamp("01 Jan 1970 00:00 +0000"), "Backtest start (signals from)", group = G_BT,
-     tooltip = "Default = all available history. Do not cherry-pick dates. The engine still runs on all bars (warm-up); only signals/events inside the window are counted.")
-int   iEndT     = input.time(timestamp("31 Dec 2099 23:59 +0000"), "Backtest end (signals until)", group = G_BT)
+int   iStartT   = input.time(timestamp("31 Aug 2026 00:00 +0000"), "Backtest start (signals from)", group = G_BT,
+     tooltip = "DEFAULT = parity reference month start (2026-08-31 00:00 UTC). The engine still runs on all loaded bars (warm-up); only SIGNALS inside the window are taken. A trade opened inside the window is managed to its natural exit.")
+int   iEndT     = input.time(timestamp("29 Sep 2026 23:59 +0000"), "Backtest end (signals until)", group = G_BT,
+     tooltip = "DEFAULT = the parity reference month (2026-08-31 → 2026-09-29, UTC). Change both dates for other segments.")
 float iSpreadBt = input.float(0.50, "Estimated spread (XAUUSD price)", minval = 0.0, step = 0.05, group = G_BT,
      tooltip = "Charged once per round trip in the COST-ADJUSTED R ledger. Not applied to TradingView's own P/L (gross).")
 float iSlipBt   = input.float(0.00, "Additional slippage per market/stop fill (XAUUSD price)", minval = 0.0, step = 0.05, group = G_BT,
@@ -1867,7 +1868,11 @@ f_bIdx(TRec r, int dim) =>
         12 => r.dir == 1 ? 0 : 1
         => math.max(0, math.min(r.src, 7))
 
-if barstate.islast and iShowStats
+// DISPLAY LIFECYCLE: the tables are persistent `var table` objects redrawn on the chart's actual last
+// bar (end of history and every later realtime update), independent of the backtest window. The
+// window only gates SIGNALS (bL … cS above); nothing in this block writes to any ledger or engine.
+bool drawTables = iShowStats and (barstate.islast or barstate.islastconfirmedhistory)
+if drawTables
     array<Led> lg = array.from(L0, L1, L2, L3, L4, L5)
     array<string> nm = array.from(V0, V1, V2, V3, V4, V5)
     array<float> st0 = f_stats(L0)
